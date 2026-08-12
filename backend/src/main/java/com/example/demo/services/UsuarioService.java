@@ -7,15 +7,26 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor //Injecta dependencias de tipo constructor.
+@RequiredArgsConstructor //Inyecta dependencias de tipo constructor.
 
 public class UsuarioService {
-    private final UsuarioRepository usuarioRepository; // Inyeccion de dependencia por tipo constructor.
+    private final UsuarioRepository usuarioRepo; // Inyeccion de dependencia por tipo constructor.
 
-    @Transactional(readOnly = true) // En caso de error, hace rollback (se devuelve al punto inicial).
-    public List<Usuario> find_all(){
-        return usuarioRepository.findAll();
+    @Transactional(readOnly = true) // Optimiza consultas de lectura al decirle a Hibernate y a la BD que solo es readOnly y que no va a modificar nada.
+    public List<Usuario> encontrarTodosUsuarios(){
+        return usuarioRepo.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Usuario> encontrarUsuarioPorId(Long idUsuario){
+        return usuarioRepo.findById(idUsuario);
+    }
+
+    @Transactional // En caso de error, hace rollback (se devuelve al punto inicial) y borra todo lo que se hizo hasta el error.
+    public void eliminarUsuario(Long idUsuario){
+        usuarioRepo.deleteById(idUsuario);
     }
 }

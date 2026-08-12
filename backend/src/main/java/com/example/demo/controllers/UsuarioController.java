@@ -7,17 +7,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.util.List;
+
+//@@RestController: Define que la clase es un controlador web que recibe peticiones HTTP y retorna
+//                  en formato JSON.
+//@RequestMapping("api/nutricionistas"): Asocia o mapea direcciones URL con una clase o metodos
+//                                       específicos de un controlador.
+
 // Cada endpoint hace referencia a un metodo, en la mayoría de casos.
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/api/usuarios")
 @RequiredArgsConstructor
 public class UsuarioController {
     private final UsuarioService usuarioService;
 
     @GetMapping
-    public ResponseEntity<List<Usuario>> find_all(){
-        return ResponseEntity.ok(usuarioService.find_all());
+    public ResponseEntity<List<Usuario>> encontrarTodosUsuarios() {
+        return ResponseEntity.ok(usuarioService.encontrarTodosUsuarios());
     }
 }
