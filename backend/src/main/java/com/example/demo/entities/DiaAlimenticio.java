@@ -14,4 +14,10 @@ public class DiaAlimenticio {
     @Column(name = "idDiaAlimenticio")
     private int idDiaAlimenticio;
 
+    @Column(name = "diaSemana", length = 10)
+    private String diaSemana;
+
+    @Column(name = "caloriasTotales")
+    private Float caloriasTotales;
+
 }
