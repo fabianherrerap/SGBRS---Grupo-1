@@ -14,7 +14,7 @@ public class MetaPersonal {
     private int nroMeta;
 
     @ManyToOne
-    @JoinColumn(name = "idDeportista", referencedColumnName = "idUsuario")
+    @JoinColumn(name = "idDeportista", nullable = false)
     private Deportista idDeportista;
 
     @Column(name = "tipoMeta",length = 10)

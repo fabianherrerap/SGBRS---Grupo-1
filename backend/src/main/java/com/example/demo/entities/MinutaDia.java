@@ -13,10 +13,14 @@ public class MinutaDia {
     @Column(name = "idMinutaDia")
     private int idMinutaDia;
 
-    @Column(name = "idMinuta")
-    private int idMinuta;
 
-    @Column(name = "idDiaAlimenticio")
-    private int idDiaAlimenticio;
+    @ManyToOne
+    @JoinColumn(name = "idMinuta", nullable = false)
+    private Minuta minuta;
+
+
+    @ManyToOne
+    @JoinColumn(name = "idDiaAlimenticio", nullable = false)
+    private DiaAlimenticio diaAlimenticio;
 
 }

@@ -13,10 +13,12 @@ public class AlimentoComida {
     @Column(name = "idAlimentoComida")
     private int idAlimentoComida;
 
-    @Column(name = "idComida")
-    private int idComida;
+    @ManyToOne
+    @JoinColumn(name = "idComida", nullable = false)
+    private Comida comida;
 
-    @Column(name = "idAlimento")
-    private int idAlimento;
+    @ManyToOne
+    @JoinColumn(name = "idAlimento", nullable = false)
+    private Alimento alimento;
 
 }

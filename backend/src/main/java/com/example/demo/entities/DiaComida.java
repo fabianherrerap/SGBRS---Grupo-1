@@ -12,9 +12,12 @@ public class DiaComida {
     @Column(name = "idDiaComida")
     private int idDiaComida;
 
-    @Column(name = "idDiaAlimenticio")
-    private int idDiaAlimenticio;
+    @ManyToOne
+    @JoinColumn(name = "idDiaAlimenticio", nullable = false)
+    private DiaAlimenticio DiaAlimenticio;
 
-    @Column(name = "idComida")
-    private int idComida;
+
+    @ManyToOne
+    @JoinColumn (name = "idComida", nullable = false)
+    private Comida comida;
 }
