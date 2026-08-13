@@ -14,10 +14,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @PrimaryKeyJoinColumn(name = "id_usuario")
-@Table(name = "entrenadores")
+@Table(name = "entrenador")
 @Entity
 
 public class Entrenador extends Usuario{
-    @Column(name = "numero_usuarios")
-    private int numeroUsuarios;
+    @Column(name = "numero_deportistas")
+    private int numeroDeportistas;
 }
