@@ -1,12 +1,12 @@
 package com.example.demo.controllers;
 
+import com.example.demo.dto.RegistroRequestDTO;
 import com.example.demo.entities.Usuario;
 import com.example.demo.services.UsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 //@@RestController: Define que la clase es un controlador web que recibe peticiones HTTP y retorna
@@ -24,5 +24,11 @@ public class UsuarioController {
     @GetMapping
     public ResponseEntity<List<Usuario>> encontrarTodosUsuarios() {
         return ResponseEntity.ok(usuarioService.encontrarTodosUsuarios());
+    }
+
+    @PostMapping("/registro")
+    public ResponseEntity<String> registrar(@RequestBody RegistroRequestDTO request) {
+        String mensaje = usuarioService.registrarUsuario(request);
+        return ResponseEntity.ok(mensaje);
     }
 }

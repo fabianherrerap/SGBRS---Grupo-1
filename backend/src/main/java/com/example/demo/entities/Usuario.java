@@ -40,7 +40,9 @@ public class Usuario {
     @Column(name = "apellido_usuario", length = 50)
     private String apellidoUsuario;
 
-    @Column(name = "correo_usuario", length = 50, unique = true, nullable = false)
-    private String correoUsuario;
+    @Column(name = "correo_usuario", length = 100, unique = true, nullable = false)
+    private String correo;
 
+    @Column(name = "contrasena",length = 255, nullable = false)
+    private String contrasena;
 }
