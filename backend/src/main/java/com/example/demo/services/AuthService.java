@@ -20,7 +20,7 @@ public class AuthService {
         Usuario usuario = usuarioRepo.findByCorreo(request.getCorreo())
                 .orElseThrow(() -> new RuntimeException("El correo no está registrado"));
 
-        if (!passwordEncoder.matches(request.getContrasena(), usuario.getContrasena())) {
+        if (!passwordEncoder.matches(request.getContrasena(), usuario.getContraseña())) {
             throw new RuntimeException("Contraseña incorrecta");
         }
 
