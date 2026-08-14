@@ -42,7 +42,7 @@ public class UsuarioService {
 
         // Se encripta la contraseña antes de guardarla
         String contrasenaEncriptada = passwordEncoder.encode(request.getContrasena());
-        nuevoUsuario.setContrasena(contrasenaEncriptada);
+        nuevoUsuario.setContraseña(contrasenaEncriptada);
 
         // Se guarda el nuevo usuario dentro de la BD
         usuarioRepo.save(nuevoUsuario);

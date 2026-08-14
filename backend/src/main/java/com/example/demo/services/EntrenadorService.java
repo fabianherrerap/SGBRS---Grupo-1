@@ -1,7 +1,6 @@
 package com.example.demo.services;
 
 import com.example.demo.entities.Entrenador;
-import com.example.demo.entities.Usuario;
 import com.example.demo.repositories.EntrenadorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,4 +33,8 @@ public class EntrenadorService {
     public void eliminarEntrenador(Long idUsuario){
         entrenadorRepo.deleteById(idUsuario);
     }
+    
+
+    
 }
+

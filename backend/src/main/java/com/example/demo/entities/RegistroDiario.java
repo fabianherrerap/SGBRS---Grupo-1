@@ -1,6 +1,6 @@
 package com.example.demo.entities;
 
-import com.example.demo.id.idRegistroCorporal;
+
 import com.example.demo.id.idRegistroDiario;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
