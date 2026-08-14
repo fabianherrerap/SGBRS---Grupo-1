@@ -2,11 +2,15 @@ package com.example.demo.entities;
 
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "Minuta")
 public class Minuta {
@@ -17,8 +21,8 @@ public class Minuta {
     private int idMinuta;
 
     @ManyToOne
-    @JoinColumn(name = "idNutricionista", referencedColumnName = "idUsuario ")
-    private int idNutricionista;
+    @JoinColumn(name = "idNutricionista")
+    private Nutricionista idNutricionista;
 
     @Column(name = "fechaInicio")
     private LocalDate fechaInicio;

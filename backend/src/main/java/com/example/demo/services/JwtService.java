@@ -1,8 +1,11 @@
 package com.example.demo.services;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
@@ -29,7 +32,51 @@ public class JwtService {
         byte[] keyBytes = SECRET_KEY.getBytes();
 
         // Genera una clave encriptada HMAC-SHA a partir de los bytes.
-        // Asegura que la clave cumpla con la longitud y los estándares mínimos de seguridad para el algoritmo de firma.
+        // Asegura que la clave cumpla con la longitud y los estandares mínimos de seguridad para el algoritmo de firma.
         return Keys.hmacShaKeyFor(keyBytes);
     }
+
+    // Extrae el correo (subject) almacenado dentro del token.
+    // Es el mismo correo que se guardo al momento de generar el token en el login.
+    public String getCorreoFromToken(String token) {
+        final Claims claims = obtenerClaims(token);
+        return claims.getSubject();
+    }
+
+    // Extrae la fecha de expiracion del token.
+    public Date getExpirationFromToken(String token) {
+        final Claims claims = obtenerClaims(token);
+        return claims.getExpiration();
+    }
+
+    // Indica si el token ya vencio, comparando su fecha de expiración contra el momento actual.
+    public boolean isTokenExpired(String token) {
+        return getExpirationFromToken(token).before(new Date());
+    }
+
+    // Valida que el token sea legitimo para un usuario especifico:
+    //    - El correo dentro del token debe coincidir con el correo del usuario cargado desde la BD
+    //    - El token no debe estar expirado
+    // Se usa en el filtro (JwtAuthenticationFilter) antes de autenticar la petición.
+    public boolean isTokenValid(String token, UserDetails userDetails) {
+        final String correo = getCorreoFromToken(token);
+        return (correo.equals(userDetails.getUsername()) && !isTokenExpired(token));
+    }
+
+    // Desencripta y verifica la firma del token, devolviendo su contenido (Claims).
+    // Si el token fue alterado o la firma no coincide con la SECRET_KEY, esto lanza una excepción.
+    private Claims obtenerClaims(String token) {
+        return Jwts
+                .parser() // Inicia el lector de JWT
+                .setSigningKey(obtenerFirma()) // Se le pasa la SECRET_KEY para ver que la firma sea autentica.
+                .build() // Construye el parser
+                .parseClaimsJws(token) // Lee el token
+                .getBody(); // Extrae el cuerpo del mensaje donde viajan los datos.
+    }
+
+//    // Convierte la SECRET_KEY (en Base64) a un objeto Key utilizable.
+//    private Key getKey() {
+//        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY); // Decodifica el texto de la variable SECRET_KEY desde su formato BASE64 a un arreglo de bytes puros
+//        return Keys.hmacShaKeyFor(keyBytes); // Transforma esos bytes en una llave criptográfica valida para el algoritmo de Spring Security
+//    }
 }

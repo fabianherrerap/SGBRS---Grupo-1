@@ -1,9 +1,7 @@
 package com.example.demo.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 // Los @ son anotaciones, le dicen a spring como debe comportarse una clase, atributo o metodo.
 // @Data: Herramienta de Lombok (librería). Genera getters, setters, constructor, etc.
@@ -21,7 +19,8 @@ import lombok.NoArgsConstructor;
 
 // Cambiar @Data por @getter y @setter para evitar complicaciones.
 
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "usuarios")

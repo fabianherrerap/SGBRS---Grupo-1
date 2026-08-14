@@ -1,7 +1,11 @@
 package com.example.demo.services;
 
-import com.example.demo.dto.RegistroRequestDTO;
+import com.example.demo.dto.RegisterRequestDTO;
+import com.example.demo.entities.Deportista;
+import com.example.demo.entities.Entrenador;
+import com.example.demo.entities.Nutricionista;
 import com.example.demo.entities.Usuario;
+import com.example.demo.repositories.EntrenadorRepository;
 import com.example.demo.repositories.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,24 +33,24 @@ public class UsuarioService {
     }
 
     @Transactional
-    public String registrarUsuario(RegistroRequestDTO request) {
-        // Se verifica que el correo no exista
+    public String registrar(RegisterRequestDTO request) {
         if (usuarioRepo.findByCorreo(request.getCorreo()).isPresent()) {
             throw new RuntimeException("Ese correo ya existe.");
         }
 
-        // Se crea la entidad
-        Usuario nuevoUsuario = new Usuario();
+        Usuario nuevoUsuario = switch (request.getRol()) {
+            case "Deportista" -> new Deportista();
+            case "Entrenador" -> new Entrenador();
+            case "Nutricionista" -> new Nutricionista();
+            default -> throw new IllegalArgumentException("Rol inválido para autoregistro");
+        };
+
         nuevoUsuario.setNombreUsuario(request.getNombre());
+        nuevoUsuario.setApellidoUsuario(request.getApellido());
         nuevoUsuario.setCorreo(request.getCorreo());
+        nuevoUsuario.setContrasena(passwordEncoder.encode(request.getContrasena()));
 
-        // Se encripta la contraseña antes de guardarla
-        String contrasenaEncriptada = passwordEncoder.encode(request.getContrasena());
-        nuevoUsuario.setContrasena(contrasenaEncriptada);
-
-        // Se guarda el nuevo usuario dentro de la BD
         usuarioRepo.save(nuevoUsuario);
-
         return "Usuario registrado con éxito";
     }
 

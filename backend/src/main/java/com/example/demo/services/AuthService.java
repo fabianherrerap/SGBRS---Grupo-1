@@ -15,15 +15,20 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
+    // Recibe un login request y devuelve un login response
     public LoginResponseDTO login(LoginRequestDTO request) {
 
+        // Busca al usuario por correo en la base de datos. Puede que no exista (Optional). Puede ser cualquier tipo de usuario (por la herencia).
         Usuario usuario = usuarioRepo.findByCorreo(request.getCorreo())
                 .orElseThrow(() -> new RuntimeException("El correo no está registrado"));
 
+        // Verifica si la contraseña (al encriptarla) coincide con la de la base de datos (encriptada). True si coinciden.
         if (!passwordEncoder.matches(request.getContrasena(), usuario.getContrasena())) {
             throw new RuntimeException("Contraseña incorrecta");
         }
 
+        // Si el correo y contraseña existen, le pide a JwtService que cree el token JWT de acceso. Luego retorna el token generado
+        // en LoginResponseDTO.
         String tokenReal = jwtService.generarToken(usuario.getCorreo());
         return new LoginResponseDTO(tokenReal);
     }
