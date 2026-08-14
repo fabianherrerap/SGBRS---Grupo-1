@@ -3,10 +3,15 @@ package com.example.demo.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity
 @Table(name = "Minuta")
 public class Minuta {
@@ -14,11 +19,16 @@ public class Minuta {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idMinuta")
-    private int idMinuta;
+    private Long idMinuta;
 
     @ManyToOne
-    @JoinColumn(name = "id_nutricionista")
-    private Nutricionista Nutricionista; // se cambia 'int' por 'Nutricionista' para relacionar con la entidad Nutricionista
+    @JoinColumn(name = "idNutricionista", nullable = false)
+    private Nutricionista nutricionista;
+
+    @ManyToOne
+    @JoinColumn(name = "idDeportista", nullable = false)
+    private Deportista deportista;
+
 
     @Column(name = "fechaInicio")
     private LocalDate fechaInicio;

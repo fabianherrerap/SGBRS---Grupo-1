@@ -33,7 +33,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable) // Desactiva la protección contra ataques de falsificación (ya que es una api REST y no usa cookies)
                 .authorizeHttpRequests(authRequest -> // Abre el bloque de configuracion para decidir quien tiene permiso de acceder a cada endpoint.
                         authRequest
-                                .requestMatchers("/api/auth/login", "/api/usuarios/registro").permitAll() // Se especifican los endpoints públicos y .permitAll() hace que cualquier usuario pueda enviar peticiones.
+                                .requestMatchers("/api/auth/login", "/api/usuarios/registro", "/api/minutas/**").permitAll() // Se especifican los endpoints públicos y .permitAll() hace que cualquier usuario pueda enviar peticiones.
                                 .anyRequest().authenticated() // Pide que cualquier otra petición no definida en requestMatcher debe estar obligatoriamente autenticada.
                 )
                 .build();  // Se construye el objeto securityFilterChain con todas las reglas declaradas.

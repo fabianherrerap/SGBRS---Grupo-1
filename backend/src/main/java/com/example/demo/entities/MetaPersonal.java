@@ -19,7 +19,7 @@ public class MetaPersonal {
      * ya que en la programación orientada a objetos estás guardando la entidad completa, no solo el ID.
      */
     @ManyToOne
-    @JoinColumn(name = "id_deportista") 
+    @JoinColumn(name = "deportista") 
     private Deportista deportista;
 
     @Column(name = "tipoMeta",length = 10)
