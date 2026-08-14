@@ -1,11 +1,9 @@
 package com.example.demo.entities;
 
-import com.example.demo.id.idLimitacion;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 import java.util.Set;
 
 @Data
@@ -13,16 +11,24 @@ import java.util.Set;
 @AllArgsConstructor
 @Table(name = "limitaciones")
 @Entity
-
 public class Limitacion {
+    /**
+     *  Cambio de Enfoque: Catálogo de Limitaciones 
+        Las limitaciones son una lista predefinida en el sistema (ej: "Asma", "Hipertensión", "Lesión de Tobillo") que los deportistas simplemente seleccionan:
 
-    @EmbeddedId
-    private idLimitacion id;
+        Se Elimina la clase idLimitacion y la anotación @EmbeddedId.
 
-    @ManyToOne
-    @MapsId("idUsuario")
-    @JoinColumn(name = "id_usuario")
-    private Usuario usuario;
+        Agrega un ID simple: @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
+
+        Elimina por completo la relación @ManyToOne con Usuario (el catálogo no tiene dueño).
+
+        Mantén el @ManyToMany con Deportista.
+     */
+
+    @Id 
+    @GeneratedValue(strategy = GenerationType.IDENTITY) 
+    @Column(name = "id_limitacion")
+    private Long idLimitacion; // En Java se usa camelCase (idLimitacion)
 
     @Column(name = "tipo", length = 10)
     private String tipo;
@@ -33,9 +39,6 @@ public class Limitacion {
     @Column(name = "severidad_limitacion", length = 15)
     private String severidad;
 
-
-    @ManyToMany(mappedBy = "lesiones")
+    @ManyToMany(mappedBy = "limitaciones") 
     private Set<Deportista> deportistas;
-
-
 }

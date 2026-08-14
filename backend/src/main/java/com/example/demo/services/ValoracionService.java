@@ -2,6 +2,7 @@ package com.example.demo.services;
 
 import org.springframework.stereotype.Service;
 import com.example.demo.repositories.ValoracionRepository;
+import com.example.demo.entities.Deportista;
 import com.example.demo.entities.Valoracion;
 import org.springframework.data.domain.Limit; // Importación clave
 
@@ -16,9 +17,12 @@ public class ValoracionService {
         this.valoracionRepo = valoracionRepo;
     }
 
-    public List<Valoracion> obtenerUltimasValoraciones(Long deportistaId, int cantidad) {
+    public List<Valoracion> obtenerUltimasValoraciones(Long UsuarioId){
+
+
         // Utilizamos el método del repositorio para obtener las últimas valoraciones
-        return valoracionRepo.findByDeportistaIdOrderByFechaDesc(deportistaId, Limit.of(cantidad));
+        
+        return valoracionRepo.findTop7ByDeportista_IdUsuarioOrderByFechaDesc(UsuarioId);
     }
 
 }

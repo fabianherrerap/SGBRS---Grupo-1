@@ -17,8 +17,8 @@ public class Minuta {
     private int idMinuta;
 
     @ManyToOne
-    @JoinColumn(name = "idNutricionista", referencedColumnName = "idUsuario ")
-    private int idNutricionista;
+    @JoinColumn(name = "id_nutricionista")
+    private Nutricionista Nutricionista; // se cambia 'int' por 'Nutricionista' para relacionar con la entidad Nutricionista
 
     @Column(name = "fechaInicio")
     private LocalDate fechaInicio;

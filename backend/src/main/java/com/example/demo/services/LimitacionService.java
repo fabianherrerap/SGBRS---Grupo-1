@@ -22,6 +22,11 @@ public class LimitacionService {
     public Set<Limitacion> obtenerLimitacionesPorTipoYDeportista(Long deportistaId, String tipo) {
         return limitacionRepo.findLimitacionesByDeportistaIdAndTipo(deportistaId, tipo);
     }
+
+
+
+
+    
     /**
      * Guarda o actualiza una limitación asociada a un deportista.
      * @param deportistaId
@@ -44,7 +49,7 @@ public class LimitacionService {
             }
         }
 
-        if (limitacion.getId() == null) {
+        if (limitacion.getIdLimitacion() == null) {
             idLimitacion nuevoId = new idLimitacion();
             nuevoId.setIdUsuario(deportistaId); 
             
@@ -57,7 +62,7 @@ public class LimitacionService {
             nuevoId.setNroLimitacion(siguienteNro);
             
             // Inyectamos el ID compuesto completado en la entidad
-            limitacion.setId(nuevoId);
+            limitacion.setIdLimitacion(deportistaId);
         }
 
         //Si es una limitación nueva o de otro tipo, se guarda aquí

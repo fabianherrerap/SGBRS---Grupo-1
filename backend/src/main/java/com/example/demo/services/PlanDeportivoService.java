@@ -50,7 +50,7 @@ public class PlanDeportivoService {
         List <PlanDeportivo> historialPlanes = planSemanalRepo.findByDeportistaId(deportistaId);
         
         // 3. RF: Obtener las últimas valoraciones de rutinas (se solicitan las últimas 7)
-        List <Valoracion> valoracionesRecientes = valoracionServ.obtenerUltimasValoraciones(deportistaId, 7);
+        List <Valoracion> valoracionesRecientes = valoracionServ.obtenerUltimasValoraciones(deportistaId);
         
         // 4. RF: Filtrar de forma automática el catálogo de ejercicios según las restricciones del deportista
         List<Ejercicio> ejerciciosFiltrados = ejercicioServ.obtenerEjerciciosPorLesion(infoDeportista.getLesion().getTipo());
@@ -128,9 +128,11 @@ public class PlanDeportivoService {
         // El repositorio guarda el plan y sus rutinas hijas en cascada
         // en cacscada se guardan las rutinas hijas
         for (Rutina rutina : request.getRutinas().getRutinas()) {
+            rutina.setPlanDeportivo(nuevoPlan);
             rutinaService.guardarRutina(rutina);
             
         }
+
         planSemanalRepo.save(nuevoPlan);
         
 

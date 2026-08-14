@@ -9,7 +9,7 @@ import lombok.ToString;
 
 import java.util.Set;
 
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.util.HashSet;
 
@@ -58,16 +58,6 @@ public class Rutina {
     @EqualsAndHashCode.Exclude
     private Set<Ejercicio> ejercicios = new HashSet<>();    
 
-    // n:n entre Rutina y Valoracion
-    @ManyToMany
-    @JoinTable(
-        name = "valoracion_rutina",
-        joinColumns = @JoinColumn(name = "rutina_id"),
-        inverseJoinColumns = @JoinColumn(name = "valoracion_id")
-    )
-
-    private Set<Valoracion> valoraciones = new HashSet<>();
-
     //get valoraciones
     public Set<Valoracion> getValoraciones() {
         return valoraciones;
@@ -84,6 +74,9 @@ public class Rutina {
     @JoinColumn(name = "id_plan_deportivo") 
     private PlanDeportivo planDeportivo;
 
+    @OneToMany(mappedBy = "rutina")
+    @JsonIgnoreProperties("rutina") // evita circularidad
+    private Set<Valoracion> valoraciones;
     
 
 }

@@ -3,7 +3,10 @@ package com.example.demo.entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
@@ -16,7 +19,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Entity
 @Table(name = "deportistas")
-@PrimaryKeyJoinColumn(name = "id_usuario") // se vincula con la columna id_usuario de la tabla padre (Usuario)
+@PrimaryKeyJoinColumn(name = "id_usuario") // PK de Deportista/Usuario
 public class Deportista extends Usuario {
 
     //SE ELIMINÓ EL CAMPO "id" PARA EVITAR CONFLICTOS CON LA CLASE PADRE
@@ -41,17 +44,22 @@ public class Deportista extends Usuario {
 
     @Column(name = "racha_actual")
     private int rachaActual;
+    
 
-    // un deportista puede tener varios planes deportivos, y un plan puede ser asignado a varios deportistas
-    @ManyToMany(mappedBy = "deportistas")
-    @JsonIgnoreProperties("deportistas")
-    private Set<PlanDeportivo> planes;
-
-    // un deportista puede tener varias limitaciones, y una limitación puede aplicarse a varios deportistas
-    @ManyToMany(mappedBy = "deportistas") 
+    // un deportista puede tener varias limitaciones y una limitación puede tener muchos deportistas
+    @ManyToMany
+    @JoinTable(
+        name = "deportista_limitacion",
+        joinColumns = @JoinColumn(name = "id_usuario"), // Se conecta con la PK de Deportista/Usuario
+        inverseJoinColumns = @JoinColumn(name = "id_limitacion") // Se conecta con la nueva PK simple de Limitacion
+    )
     @JsonIgnoreProperties("deportistas")
     private Set<Limitacion> limitaciones;
 
+
+    @ManyToMany(mappedBy = "deportistas")
+    @JsonIgnoreProperties("deportistas")
+    private Set<PlanDeportivo> planes;
     /**
      * Método para obtener las limitaciones del deportista
      * @return Un conjunto de limitaciones
@@ -71,4 +79,10 @@ public class Deportista extends Usuario {
         }
         return null; // Si no tiene lesión, devuelve null
     }
+
+    @OneToMany(mappedBy = "deportista")
+    @JsonIgnoreProperties("deportista") // evita circularidad
+    private Set<Valoracion> valoraciones;
+
+    
 }

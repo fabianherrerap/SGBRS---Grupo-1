@@ -49,10 +49,14 @@ public class Valoracion{
     private String comentario;
     @Column(name = "fecha")
     private LocalDate fecha;
-    // se usa mappedby 
-    @ManyToMany(mappedBy = "valoraciones")
-    @JsonIgnore  // para evitar bucles infinitos 
-    @ToString.Exclude 
-    @EqualsAndHashCode.Exclude            
-    private Set<Rutina> rutinas = new HashSet<>();
+
+    // Muchas valoraciones pueden ser escritas por un solo deportista
+    @ManyToOne
+    @JoinColumn(name = "id_usuario") 
+    private Deportista deportista; 
+
+    // Muchas valoraciones pueden ir a una sola rutina
+    @ManyToOne
+    @JoinColumn(name = "id_rutina")
+    private Rutina rutina;
 }
