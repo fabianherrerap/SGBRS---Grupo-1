@@ -2,10 +2,15 @@ package com.example.demo.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 @Data
+@Table(name = "dia_alimenticio")
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Table(name = "Dia_alimenticio")
+
 public class DiaAlimenticio {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

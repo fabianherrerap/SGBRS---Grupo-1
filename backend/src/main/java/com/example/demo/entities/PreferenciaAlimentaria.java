@@ -20,7 +20,7 @@ public class PreferenciaAlimentaria {
 
     @ManyToOne
     @MapsId("idUsuario")
-    @JoinColumn(name = "id_usuario")
+    @JoinColumn(name = "idUsuario")
     private Usuario usuario;
 
     @Column(name = "tipo_preferencia", length = 10)

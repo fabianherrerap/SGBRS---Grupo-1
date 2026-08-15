@@ -2,7 +2,9 @@ package com.example.demo.services;
 
 import com.example.demo.entities.Entrenador;
 import com.example.demo.repositories.EntrenadorRepository;
+import com.example.demo.repositories.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +15,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class EntrenadorService {
     public final EntrenadorRepository entrenadorRepo;
+    private final PasswordEncoder passwordEncoder;
+    private final UsuarioService usuarioService;
 
     @Transactional(readOnly = true)
     public List<Entrenador> encontrarTodosEntrenadores(){
