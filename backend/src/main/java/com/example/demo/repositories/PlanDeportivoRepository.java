@@ -8,7 +8,7 @@ public interface PlanDeportivoRepository extends JpaRepository<PlanDeportivo, Lo
 
     // ver planes asignados a un deportista
     // @Query("SELECT p FROM PlanDeportivo p JOIN p.deportista d WHERE d.id = :deportistaId")
-    List<PlanDeportivo> findByDeportistaId(Long deportistaId);
+    List<PlanDeportivo> findByDeportistas_IdUsuario(Long deportistaId);
 
     
     
