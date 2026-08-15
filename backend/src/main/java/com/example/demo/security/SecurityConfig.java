@@ -61,7 +61,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authRequest -> // Abre el bloque de configuracion para decidir quien tiene permiso de acceder a cada endpoint.
                         authRequest
-                                .requestMatchers("/api/auth/**").permitAll() // Se especifican los endpoints públicos y .permitAll() hace que cualquier usuario pueda enviar peticiones.
+                                .requestMatchers("/api/auth/**", "/api/minutas/**").permitAll() // Se especifican los endpoints públicos y .permitAll() hace que cualquier usuario pueda enviar peticiones.
                                 .requestMatchers("/api/admin/**").hasRole("ADMIN") // Solo usuarios con rol ADMIN
                                 .anyRequest().authenticated() // Pide que cualquier otra petición no definida en requestMatchers debe estar obligatoriamente autenticada.
                 )

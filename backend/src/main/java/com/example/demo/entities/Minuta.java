@@ -18,11 +18,16 @@ public class Minuta {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idMinuta")
-    private int idMinuta;
+    private Long idMinuta;
 
     @ManyToOne
-    @JoinColumn(name = "idNutricionista")
-    private Nutricionista idNutricionista;
+    @JoinColumn(name = "idNutricionista", nullable = false)
+    private Nutricionista nutricionista;
+
+    @ManyToOne
+    @JoinColumn(name = "idDeportista", nullable = false)
+    private Deportista deportista;
+
 
     @Column(name = "fechaInicio")
     private LocalDate fechaInicio;

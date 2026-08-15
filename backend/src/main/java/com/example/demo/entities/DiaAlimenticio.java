@@ -1,12 +1,9 @@
 package com.example.demo.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 @Data
 @Table(name = "dia_alimenticio")
@@ -16,7 +13,14 @@ import lombok.NoArgsConstructor;
 
 public class DiaAlimenticio {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idDiaAlimenticio")
     private int idDiaAlimenticio;
+
+    @Column(name = "diaSemana", length = 10)
+    private String diaSemana;
+
+    @Column(name = "caloriasTotales")
+    private Float caloriasTotales;
 
 }
