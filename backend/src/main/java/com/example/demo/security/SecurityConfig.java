@@ -3,6 +3,7 @@ package com.example.demo.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -15,6 +16,10 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import java.util.Arrays;
 
 // @Configuration: Indica que una clase es una fuente de configuracion (como un manual de instrucciones).
 //                 Le dice a Spring que dentro de esta clase habrá métodos que definirán y registrarán objetos que la aplicación
@@ -53,21 +58,40 @@ public class SecurityConfig {
     // Configura la cadena de filtros de seguridad de Spring Security. Define que endpoints son
     // son publicos y cuales requieren de un user autenticado. HttpSecurity http es como un lienzo en donde se escriben las reglas.
     // throws Exception: Delega a Spring el manejo de cualquier fallo interno que ocurra al construir las reglas.
+
+    // SOLO DEBE HABER UN MÉTODO COMO ESTE
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            // 1. Agregamos el CORS
+            .cors(cors -> cors.configurationSource(corsConfigurationSource())) 
+            // 2. Desactivamos CSRF (necesario para JWT)
+            .csrf(csrf -> csrf.disable()) 
+            // 3. Configuramos las rutas
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // Deja pasar el Preflight de Vue
+                .requestMatchers("/api/auth/**").permitAll() // Rutas de login públicas
+                .anyRequest().authenticated() // El resto protegidas
+            )
+            // 4. Mantenemos tu configuración Stateless para el JWT
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            // 5. Mantenemos tu filtro de JWT
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class); 
 
-            return http
-                .csrf(AbstractHttpConfigurer::disable) // Desactiva la protección contra ataques de falsificación (ya que es una api REST y no usa cookies)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(authRequest -> // Abre el bloque de configuracion para decidir quien tiene permiso de acceder a cada endpoint.
-                        authRequest
-                                .requestMatchers("/api/auth/**", "/api/minutas/**").permitAll() // Se especifican los endpoints públicos y .permitAll() hace que cualquier usuario pueda enviar peticiones.
-                                .requestMatchers("/api/admin/**").hasRole("ADMIN") // Solo usuarios con rol ADMIN
-                                .anyRequest().authenticated() // Pide que cualquier otra petición no definida en requestMatchers debe estar obligatoriamente autenticada.
-                )
-
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .build();  // Se construye el objeto securityFilterChain con todas las reglas declaradas.
+        return http.build();
     }
 
+    // Este es el Bean de CORS que te pasé antes, este SÍ debe ir separado
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173")); // El puerto de tu Vue
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
+        configuration.setAllowCredentials(true);
+        
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
 }

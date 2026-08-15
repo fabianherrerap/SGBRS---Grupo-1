@@ -69,11 +69,11 @@ public class Rutina {
     }
 
 
-    // Muchas rutinas pertenecen a un solo plan deportivo
+    // Muchas rutinas pertenecen a un solo plan deportivo (null si no pertenece a ningun plan )
     @ManyToOne
-    @JoinColumn(name = "id_plan_deportivo") 
-    private PlanDeportivo planDeportivo;
-
+    @JoinColumn(name = "id_plan_deportivo", nullable = true)
+    private PlanDeportivo planDeportivo ;
+    
     @OneToMany(mappedBy = "rutina")
     @JsonIgnoreProperties("rutina") // evita circularidad
     private Set<Valoracion> valoraciones;

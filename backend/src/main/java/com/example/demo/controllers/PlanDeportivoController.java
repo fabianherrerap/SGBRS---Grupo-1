@@ -8,6 +8,7 @@ import com.example.demo.dto.PlanDeportivoreqDTO;
 import com.example.demo.dto.PlanDeportivoPreparacionDTO;
 import java.util.Map;
 
+@CrossOrigin(origins = "*") // Permite el acceso desde cualquier origen
 @RestController
 @RequestMapping("/api/planes-deportivos")
 public class PlanDeportivoController{
