@@ -12,7 +12,7 @@ import java.time.LocalDate;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "registro_corporal")
+@Table(name = "registro_diario")
 @Entity
 
 public class RegistroDiario {

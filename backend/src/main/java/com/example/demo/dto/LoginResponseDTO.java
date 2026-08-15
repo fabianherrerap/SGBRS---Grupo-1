@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+// Clase DTO que define los datos que se devuelven despues de un login exitoso. Se devuelve el token.
 public class LoginResponseDTO {
     private String token;
 }
