@@ -8,6 +8,7 @@ import com.example.demo.dto.PlanDeportivoreqDTO;
 import com.example.demo.dto.PlanDeportivoPreparacionDTO;
 import java.util.Map;
 
+@CrossOrigin(origins = "*") // Permite el acceso desde cualquier origen
 @RestController
 @RequestMapping("/api/planes-deportivos")
 public class PlanDeportivoController{
@@ -30,7 +31,7 @@ public class PlanDeportivoController{
     }
 
     /**
-     * PANTALLA 2: Guardar el plan semanal definitivo con sus 5 variantes.
+     * Guardar el plan semanal definitivo con 5 días de entrenamiento.
      * POST /api/planes-deportivos
      */
     @PostMapping
