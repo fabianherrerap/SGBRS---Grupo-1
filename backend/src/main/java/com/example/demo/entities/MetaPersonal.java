@@ -1,25 +1,27 @@
 package com.example.demo.entities;
 
+import com.example.demo.id.idMetaPersonal;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
 @Data
-@Entity
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "MetaPersonal")
+@Entity
+
 public class MetaPersonal {
-    @Id
-    @Column(name = "nroMeta")
-    private int nroMeta;
 
+    @EmbeddedId
+    private idMetaPersonal id;
 
-    /**
-     * Se cambio el nombre de la variable de idDeportista a deportista,
-     * ya que en la programación orientada a objetos estás guardando la entidad completa, no solo el ID.
-     */
     @ManyToOne
-    @JoinColumn(name = "deportista") 
+    @MapsId("idUsuario")
+    @JoinColumn(name = "id_usuario")
     private Deportista deportista;
 
     @Column(name = "tipoMeta",length = 10)
@@ -28,10 +30,10 @@ public class MetaPersonal {
     @Column(name = "pesoIdeal")
     private Float pesoIdeal;
 
-    @Column(name = "porcentajeGrasaObejtivo")
-    private Float porcentajeGrasaObejtivo;
+    @Column(name = "porcentajeGrasaObjetivo")
+    private Float porcentajeGrasaObjetivo;
 
-    @Column(name = "fechaInicio")
+    @Column(name = "fechaInicio", nullable = false)
     private LocalDate fechaInicio;
 
     @Column(name = "fechaFin")
@@ -39,4 +41,5 @@ public class MetaPersonal {
 
     @Column(name = "estadoMeta", length = 10)
     private String estadoMeta;
+
 }
