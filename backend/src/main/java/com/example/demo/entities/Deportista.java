@@ -42,6 +42,43 @@ public class Deportista extends Usuario {
 
     @Column(name = "racha_actual")
     private int rachaActual;
+
+    /*
+     Se agregaron estos campos:
+        - nombre
+        - edad
+        - sexo
+        - altura
+        - pesoKG
+        - nivelFisico
+        - rachaActual 
+        para el envio de informacion al frontend 
+    
+    */
+
+    public String getNombre() {  
+        return nombre;
+    }
+
+    public int getEdad() {
+        return edad;
+    }
+
+    public float getAltura() {
+        return altura;
+    }
+
+    public float getPesoKG() {
+        return pesoKG;
+    }
+
+    public String getNivelFisico() {
+        return nivelFisico;
+    }
+
+    public int getRachaActual() {
+        return rachaActual;
+    }
     
 
     // un deportista puede tener varias limitaciones y una limitación puede tener muchos deportistas
@@ -52,11 +89,13 @@ public class Deportista extends Usuario {
         inverseJoinColumns = @JoinColumn(name = "id_limitacion") // Se conecta con la nueva PK simple de Limitacion
     )
     @JsonIgnoreProperties("deportistas")
+    @EqualsAndHashCode.Exclude
     private Set<Limitacion> limitaciones;
 
 
     @ManyToMany(mappedBy = "deportistas")
     @JsonIgnoreProperties("deportistas")
+    @EqualsAndHashCode.Exclude
     private Set<PlanDeportivo> planes;
     /**
      * Método para obtener las limitaciones del deportista
@@ -70,6 +109,9 @@ public class Deportista extends Usuario {
      * @return La limitación de tipo "Lesion" si existe, de lo contrario null.
      */
     public Limitacion getLesion() {
+        if (limitaciones == null) {
+            return null;
+        }
         for (Limitacion limitacion : limitaciones) {
             if ("Lesion".equals(limitacion.getTipo())) {
                 return limitacion;
@@ -80,7 +122,10 @@ public class Deportista extends Usuario {
 
     @OneToMany(mappedBy = "deportista")
     @JsonIgnoreProperties("deportista") // evita circularidad
+    @EqualsAndHashCode.Exclude
     private Set<Valoracion> valoraciones;
+
+    
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_nutricionista")

@@ -15,7 +15,7 @@ public class LimitacionService {
         this.limitacionRepo = limitacionRepo;
     }
 
-    public void eliminarLimitacion(idLimitacion id) {
+    public void eliminarLimitacion(Long id) {
         limitacionRepo.deleteById(id);
     }
 

@@ -7,6 +7,7 @@ import com.example.demo.id.idPreferenciaAlimentaria;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 //Indica que es un repositorio
@@ -20,7 +21,11 @@ public interface PreferenciaAlimentariaRepository extends JpaRepository<Preferen
 
     //Metodo que obtendra la ultima preferencia o vacio.
     Optional<PreferenciaAlimentaria>
-    findTopByDeportistaIdUsuarioOrderByIdNroPreferenciaDesc
-    (Long idUsuario);
+        findTopByDeportistaIdUsuarioOrderByIdNroPreferenciaDesc
+            (Long idUsuario);
 
+    //Metodo que retorna una lista con todas las preferencias de un deportista.
+    List<PreferenciaAlimentaria>
+        findByDeportistaIdUsuario
+            (Long idDeportista);
 }

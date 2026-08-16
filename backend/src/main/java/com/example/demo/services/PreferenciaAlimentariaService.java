@@ -10,6 +10,7 @@ import com.example.demo.repositories.DeportistaRepository;
 import com.example.demo.repositories.PreferenciaAlimentariaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -119,5 +120,14 @@ public class PreferenciaAlimentariaService {
         return preferenciaAlimentariaRepository.save(preferenciaAlimentaria);
 
     }
+
+    //Obtiene todos las preferencias por deportista.
+    //Recibe ID deportista.
+    public List<PreferenciaAlimentaria> obtenerPreferencias(Long idDeportista){
+
+        return preferenciaAlimentariaRepository.findByDeportistaIdUsuario(idDeportista);
+
+    }
+
 
 }
