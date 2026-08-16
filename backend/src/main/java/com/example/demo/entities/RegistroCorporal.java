@@ -23,13 +23,19 @@ public class RegistroCorporal {
     @ManyToOne
     @MapsId("idUsuario")
     @JoinColumn(name = "id_usuario")
-    private Usuario usuario;
+    private Deportista deportista;
 
     @Column(name = "fecha_registro")
     private LocalDate fechaRegistroCorporal;
 
     @Column(name = "peso")
     private Float peso;
+
+    @Column(name = "altura")
+    private Float altura;
+
+    @Column(name = "IMC")
+    private Float imc;
 
     @Column(name = "porcentaje_grasa")
     private Float porcentajeGrasa;
