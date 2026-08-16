@@ -42,8 +42,11 @@ public class Usuario {
     @Column(name = "correo_usuario", length = 50, unique = true, nullable = false)
     private String correo;
 
-    @Column(name = "contrasena", length = 50, nullable = false)
+    @Column(name = "contrasena", length = 255, nullable = false)
     private String contrasena;
+
+    @Column(name = "estado", nullable = false)
+    private boolean estado;
 
 
 
