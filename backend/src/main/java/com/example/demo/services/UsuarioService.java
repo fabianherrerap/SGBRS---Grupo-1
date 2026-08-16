@@ -5,7 +5,6 @@ import com.example.demo.entities.Deportista;
 import com.example.demo.entities.Entrenador;
 import com.example.demo.entities.Nutricionista;
 import com.example.demo.entities.Usuario;
-import com.example.demo.repositories.EntrenadorRepository;
 import com.example.demo.repositories.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,9 +38,9 @@ public class UsuarioService {
         }
 
         Usuario nuevoUsuario = switch (request.getRol()) {
-            case "Deportista" -> new Deportista();
-            case "Entrenador" -> new Entrenador();
-            case "Nutricionista" -> new Nutricionista();
+            case "deportista" -> new Deportista();
+            case "entrenador" -> new Entrenador();
+            case "nutricionista" -> new Nutricionista();
             default -> throw new IllegalArgumentException("Rol inválido para autoregistro");
         };
 

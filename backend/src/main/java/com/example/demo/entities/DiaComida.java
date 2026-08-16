@@ -14,7 +14,7 @@ public class DiaComida {
 
     @ManyToOne
     @JoinColumn(name = "idDiaAlimenticio", nullable = false)
-    private DiaAlimenticio DiaAlimenticio;
+    private DiaAlimenticio diaAlimenticio;
 
 
     @ManyToOne

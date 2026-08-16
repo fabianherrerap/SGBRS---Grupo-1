@@ -47,7 +47,7 @@ public class PlanDeportivoService {
         Deportista infoDeportista = deportistaServ.sobtenerPerfilPorId(deportistaId);
         
         // 2. Buscar historial de planes semanales anteriores
-        List <PlanDeportivo> historialPlanes = planSemanalRepo.findByDeportistaId(deportistaId);
+        List <PlanDeportivo> historialPlanes = planSemanalRepo.findByDeportistas_IdUsuario(deportistaId);
         
         // 3. RF: Obtener las últimas valoraciones de rutinas (se solicitan las últimas 7)
         List <Valoracion> valoracionesRecientes = valoracionServ.obtenerUltimasValoraciones(deportistaId);

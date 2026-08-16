@@ -40,16 +40,12 @@ public class Usuario {
     private String apellidoUsuario;
 
     @Column(name = "correo_usuario", length = 50, unique = true, nullable = false)
-    private String correoUsuario;
-
-    @Column(name = "contraseña", length = 50, nullable = false)
-    private String contrasena;
-
-    @Column(name = "correo", length = 50, nullable = false)
     private String correo;
 
-    @Column(name = "estado", nullable = false)
-    private boolean estado;
+    @Column(name = "contrasena", length = 50, nullable = false)
+    private String contrasena;
 
-    
+
+
+
 }
