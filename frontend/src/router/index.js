@@ -14,10 +14,18 @@ const router = createRouter({
       name: 'home',
       component: HomeView
     },
+
+    // Ruta de creación de plan deportivo.
+    // Se mantiene separada de /login porque durante el merge ambas rutas
+    // quedaron accidentalmente dentro del mismo objeto y /login sobrescribía
+    // las propiedades path, name y component de /crear-plan/:id.
     {
       path: '/crear-plan/:id',
       name: 'crear-plan',
-      component: CrearPlanView,
+      component: CrearPlanView
+    },
+
+    {
       path: '/login',
       name: 'login',
       component: LoginView
@@ -31,14 +39,12 @@ const router = createRouter({
       path: '/nutricionista',
       name: 'nutricionista',
       component: NutricionistaView
-    }
-    ,
+    },
     {
       path: '/preferencia-alimentaria',
       name: 'preferencia-alimentaria',
       component: PreferenciaAlimentariaView
     }
-
   ]
 })
 
