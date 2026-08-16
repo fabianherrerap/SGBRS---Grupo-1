@@ -9,7 +9,6 @@ import java.util.Optional;
 
 //Indica que es un repositorio
 @Repository
-
 //Declara la interfaz que obtendra datos de la BD.
 //Al extender jpa <Entidad, tipoDatoPK>
 //De este modo se pueden tener los siguientes metodos:
