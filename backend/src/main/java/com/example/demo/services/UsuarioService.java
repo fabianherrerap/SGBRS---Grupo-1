@@ -53,8 +53,5 @@ public class UsuarioService {
         return "Usuario registrado con éxito";
     }
 
-    @Transactional // En caso de error, hace rollback (se devuelve al punto inicial) y borra todo lo que se hizo hasta el error.
-    public void eliminarUsuario(Long idUsuario){
-        usuarioRepo.deleteById(idUsuario);
-    }
+
 }
