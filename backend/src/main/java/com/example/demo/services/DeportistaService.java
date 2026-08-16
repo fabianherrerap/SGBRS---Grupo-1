@@ -1,5 +1,6 @@
 package com.example.demo.services;
 
+import com.example.demo.dto.DatosDeportistaRequestDTO;
 import com.example.demo.entities.Deportista;
 import com.example.demo.repositories.DeportistaRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -35,10 +36,18 @@ public class DeportistaService {
     }
 
     @Transactional
-    public void eliminarDeportista(Long idUsuario){
-        deportistaRepo.deleteById(idUsuario);
+    public Deportista actualizarDatosFisicos(String correo, DatosDeportistaRequestDTO request) {
+        Deportista deportista = deportistaRepo.findByCorreo(correo)
+                .orElseThrow(() -> new RuntimeException("Deportista no encontrado"));
+
+        deportista.setEdad(request.getEdad());
+        deportista.setPesoKg(request.getPesoKg());
+        deportista.setAltura(request.getAltura());
+        deportista.setSexo(request.getSexo());
+        deportista.setNivelFisico(request.getNivelFisico());
+
+        return deportistaRepo.save(deportista);
     }
-    
 
     /**
      * Obtiene el perfil de un deportista por su ID
