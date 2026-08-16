@@ -83,17 +83,17 @@ INSERT INTO ejercicio (nombre,descripcion,tipo,lesion,series,repeticiones,duraci
 -- ========================================================================
 -- 2. USUARIOS (PADRE)
 -- ========================================================================
-INSERT INTO usuarios (nombre_usuario, apellido_usuario, correo_usuario, contrasena, correo) 
-VALUES 
-('Carlos', 'Mendoza', 'sBsdh8o@easssdxample.com', '123', 'asd.com'), 
-('Laura', 'Sanchez', 'lasadurasdasdasdaa@email.com', '123', 'laursa@dsdsemail.com'), 
-('Luis', 'Rodriguez', 'luisdas@asdasasdasdemail.com', '123', 'luis@email.com'), 
-('Elena', 'Torres', 'elsadena@sasadsaddasdmail.com', '123', 'elenaasdsdsgsgs@email.com'), 
-('Pedro', 'Gomez', 'pedasdro@emasdsadaasdsdsaasail.com', '123', 'pedro@asdasdemail.com'), 
-('Carlos', 'Lopez', 'aasdsdcarlos.asddsaaslopez@email.com', 'trainer123', 'carlosasdlopez@email.com'), 
-('Marta', 'Gomez', 'martdsa.gasdasdasdaasdomez@email.com', 'trainer456', 'marta.gomeasdz@email.com'), 
-('Ricardo', 'Perez', 'ricsadardo.asdasadasadasdsdperez@email.com', 'trainer789', 'ricardo.peresadasz@email.com');
-
+INSERT INTO usuarios
+(nombre_usuario, apellido_usuario, correo_usuario, contrasena, estado)
+VALUES
+('Carlos', 'Mendoza', 'carlos@gmail.com', '123', true),
+('Laura', 'Sanchez', 'laura@asdasdemail.com', '123', true),
+('Luis', 'Rodriguez', '123@gmail.com', '123', true),
+('Elena', 'Torres', 'prueba@gmail.com', '123', true),
+('Pedro', 'Gomez', 'pedrogmail.com', '123', true),
+('Carlos', 'Lopez', 'carlos.lopez@email.com', 'trainer123', true),
+('Marta', 'Gomez', 'marta.gomez@email.com', 'trainer456', true),
+('Ricardo', 'Perez', 'ricardo.perez@email.com', 'trainer789', true);
 
 -- ========================================================================
 -- 3. DEPORTISTAS Y ENTRENADORES (HIJOS)
