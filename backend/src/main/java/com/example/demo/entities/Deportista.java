@@ -9,6 +9,11 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.Set;
 
 @Getter
@@ -20,11 +25,6 @@ import java.util.Set;
 @PrimaryKeyJoinColumn(name = "id_usuario") // PK de Deportista/Usuario
 public class Deportista extends Usuario {
 
-    //SE ELIMINÓ EL CAMPO "id" PARA EVITAR CONFLICTOS CON LA CLASE PADRE
-
-    @Column(name = "nombre")
-    private String nombre;
-
     @Column(name = "edad")
     private int edad;
 
@@ -34,8 +34,8 @@ public class Deportista extends Usuario {
     @Column(name = "altura")
     private float altura;
 
-    @Column(name = "peso_kg")
-    private float pesoKG;
+    // Se renombra a pesoKg y se deja que Spring haga el mapeo automático a "peso_kg"
+    private float pesoKg;
 
     @Column(name = "nivel_fisico")
     private String nivelFisico;
@@ -43,43 +43,7 @@ public class Deportista extends Usuario {
     @Column(name = "racha_actual")
     private int rachaActual;
 
-    /*
-     Se agregaron estos campos:
-        - nombre
-        - edad
-        - sexo
-        - altura
-        - pesoKG
-        - nivelFisico
-        - rachaActual 
-        para el envio de informacion al frontend 
-    
-    */
 
-    public String getNombre() {  
-        return nombre;
-    }
-
-    public int getEdad() {
-        return edad;
-    }
-
-    public float getAltura() {
-        return altura;
-    }
-
-    public float getPesoKG() {
-        return pesoKG;
-    }
-
-    public String getNivelFisico() {
-        return nivelFisico;
-    }
-
-    public int getRachaActual() {
-        return rachaActual;
-    }
-    
 
     // un deportista puede tener varias limitaciones y una limitación puede tener muchos deportistas
     @ManyToMany
@@ -89,21 +53,13 @@ public class Deportista extends Usuario {
         inverseJoinColumns = @JoinColumn(name = "id_limitacion") // Se conecta con la nueva PK simple de Limitacion
     )
     @JsonIgnoreProperties("deportistas")
-    @EqualsAndHashCode.Exclude
     private Set<Limitacion> limitaciones;
 
 
     @ManyToMany(mappedBy = "deportistas")
     @JsonIgnoreProperties("deportistas")
-    @EqualsAndHashCode.Exclude
     private Set<PlanDeportivo> planes;
-    /**
-     * Método para obtener las limitaciones del deportista
-     * @return Un conjunto de limitaciones
-     */
-    public Set<Limitacion> getLimitaciones() {
-        return limitaciones;
-    }
+
     /** 
      * Método para obtener la lesión del deportista, si existe.
      * @return La limitación de tipo "Lesion" si existe, de lo contrario null.
@@ -125,7 +81,7 @@ public class Deportista extends Usuario {
     @EqualsAndHashCode.Exclude
     private Set<Valoracion> valoraciones;
 
-    
+
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_nutricionista")
