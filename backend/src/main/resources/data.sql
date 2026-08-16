@@ -152,6 +152,13 @@ INSERT INTO valoraciones (id_valoracion, puntuacion, comentario, fecha) VALUES
 (99, 4, 'Buena rutina de abdomen, aunque cansa mucho la zona lumbar al final.', '2026-08-14'),
 (100, 5, '¡La mejor rutina de torso de la aplicación! Muy completa y bien estructurada.', '2026-08-15');
 
+-- Valoraciones hechas por un deportista (para visualizarlas en el front)
+INSERT INTO valoraciones
+(id_valoracion, comentario, id_usuario, fecha, puntuacion, id_rutina) VALUES
+(10, 'Rutina adecuada, intensidad correcta', 1, '2026-08-01', 5, NULL),
+(21, 'Buen entrenamiento, algunos ejercicios fueron exigentes', 1, '2026-08-05', 4, NULL),
+(30, 'Rutina completada sin problemas', 1, '2026-08-10', 5, NULL);
+
 
 
 -- 3. Llenar la tabla intermedia (Relación ManyToMany)
