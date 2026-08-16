@@ -17,7 +17,7 @@ const router = createRouter({
     {
       path: '/crear-plan/:id',
       name: 'crear-plan',
-      component: CrearPlanView
+      component: CrearPlanView,
       path: '/login',
       name: 'login',
       component: LoginView

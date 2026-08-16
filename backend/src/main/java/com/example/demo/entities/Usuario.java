@@ -44,15 +44,11 @@ public class Usuario {
     private String correo;
 
     @Column(name = "contrasena", length = 255, nullable = false)
+    @JsonIgnore // no se envia la contraseña al frontend para que el entrenador no pueda verla
     private String contrasena;
 
     @Column(name = "estado", nullable = false)
     private boolean estado;
-
-
-    @Column(name = "contrasena", length = 50, nullable = false)
-    @JsonIgnore // no se envia la contraseña al frontend para que el entrenador no pueda verla
-    private String contrasena;
 
 
 }

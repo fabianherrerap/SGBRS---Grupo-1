@@ -27,7 +27,7 @@ import java.util.List;
 //                          para que cualquiera pueda usarlo (inyección de dependencias) sin necesidad de hacerle un new".
 
 @Configuration
-@EnableWebSecurity
+@EnableWebSecurity 
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -49,15 +49,16 @@ public class SecurityConfig {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));/*
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+                    /*
            
 
-        if (securityEnabled) {
-            http
-                .authorizeHttpRequests(auth -> auth
-                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                    .requestMatchers("/api/auth/**").permitAll()
-                    .anyRequest().authenticated() */
+                if (securityEnabled) {
+                    http
+                        .authorizeHttpRequests(auth -> auth
+                            .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                            .requestMatchers("/api/auth/**").permitAll()
+                            .anyRequest().authenticated() */
             return http
                     .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                     .csrf(AbstractHttpConfigurer::disable) // Desactiva la protección contra ataques de falsificación (ya que es una api REST y no usa cookies)
