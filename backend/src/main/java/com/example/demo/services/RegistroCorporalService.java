@@ -29,12 +29,12 @@ public class RegistroCorporalService {
     // ------------------------METODOS---------------------//
 
     //Obtener ultimo registro corporal.
-        public Optional<RegistroCorporal> obtenerUltimoRegistroCorporal(Long idDeportista){
+    public Optional<RegistroCorporal> obtenerUltimoRegistroCorporal(Long idDeportista){
 
-            //Retorna el ultimo registro o retorna tipo vacio.
-            return registroCorporalRepository.
-                    findTopByDeportistaIdUsuarioOrderByIdNroRegistroDesc
-                            (idDeportista);
+        //Retorna el ultimo registro o retorna tipo vacio.
+        return registroCorporalRepository.
+                findTopByDeportistaIdUsuarioOrderByIdNroRegistroDesc
+                        (idDeportista);
 
         }
 
@@ -44,7 +44,6 @@ public class RegistroCorporalService {
     private Integer obtenerSiguienteNroRegistro(Long idUsuario) {
 
         //Puede o no puede tener un valor de tipo Registro.
-        //findBy..etc.. Busca el ultimo registro de un determinado deportista.
         Optional<RegistroCorporal> ultimoRegistro =
                 obtenerUltimoRegistroCorporal(idUsuario);
 
