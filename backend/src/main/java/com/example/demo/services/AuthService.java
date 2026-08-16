@@ -23,7 +23,7 @@ public class AuthService {
                 .orElseThrow(() -> new RuntimeException("El correo no está registrado"));
 
         // Verifica si la contraseña (al encriptarla) coincide con la de la base de datos (encriptada). True si coinciden.
-        if (!passwordEncoder.matches(request.getContrasena(), usuario.getContraseña())) {
+        if (!passwordEncoder.matches(request.getContrasena(), usuario.getContrasena())) {
             throw new RuntimeException("Contraseña incorrecta");
         }
 

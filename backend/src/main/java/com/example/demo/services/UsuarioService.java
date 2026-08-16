@@ -47,7 +47,7 @@ public class UsuarioService {
         nuevoUsuario.setNombreUsuario(request.getNombre());
         nuevoUsuario.setApellidoUsuario(request.getApellido());
         nuevoUsuario.setCorreo(request.getCorreo());
-        nuevoUsuario.setContraseña(passwordEncoder.encode(request.getContrasena()));
+        nuevoUsuario.setContrasena(passwordEncoder.encode(request.getContrasena()));
         nuevoUsuario.setContrasena(passwordEncoder.encode(request.getContrasena()));
         nuevoUsuario.setEstado(true);
 

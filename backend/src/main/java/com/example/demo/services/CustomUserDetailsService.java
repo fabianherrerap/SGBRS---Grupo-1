@@ -31,7 +31,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         // Empaqueta los datos en la implementación estandar "User" de Spring Security:
         return new User(
                 usuario.getCorreo(),
-                usuario.getContraseña(),
+                usuario.getContrasena(),
                 List.of(new SimpleGrantedAuthority(rol)) // Lista de autoridades/roles asignados al usuario
         );
     }
