@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
 import RegistroView from '../views/RegistroView.vue'
 import NutricionistaView from '../views/NutricionistaView.vue'
+import MinutaDeportistaView from '../views/MinutaDeportistaView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -26,6 +27,11 @@ const router = createRouter({
       path: '/nutricionista',
       name: 'nutricionista',
       component: NutricionistaView
+    },
+    {
+      path: '/deportista/minuta',
+      name: 'minuta-deportista',
+      component: MinutaDeportistaView
     }
   ]
 })

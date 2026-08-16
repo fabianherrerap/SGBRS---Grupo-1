@@ -17,12 +17,14 @@ const busqueda = ref('')
 
 const idDeportistaSeleccionado = ref('')
 const idPlantillaSeleccionada = ref('')
+const idPlantillaDetalle = ref(null)
 const fechaInicio = ref('')
 const fechaFin = ref('')
 
 const cargandoDeportistas = ref(false)
 const cargandoPlantillas = ref(false)
 const asignando = ref(false)
+const eliminandoPlantilla = ref(null)
 
 const mensajeExito = ref('')
 const mensajeError = ref('')
@@ -72,6 +74,51 @@ const buscarPlantillas = async () => {
     mensajeError.value = 'No se pudieron cargar las plantillas.'
   } finally {
     cargandoPlantillas.value = false
+  }
+}
+
+const alternarDetallePlantilla = idPlantilla => {
+  idPlantillaDetalle.value =
+    idPlantillaDetalle.value === idPlantilla
+      ? null
+      : idPlantilla
+}
+
+const eliminarPlantilla = async plantilla => {
+  const confirmada = window.confirm(
+    `¿Eliminar la plantilla "${plantilla.nombre}"? Esta acción no elimina las minutas que ya fueron asignadas.`
+  )
+
+  if (!confirmada) return
+
+  mensajeExito.value = ''
+  mensajeError.value = ''
+  eliminandoPlantilla.value = plantilla.idMinuta
+
+  try {
+    await api.delete(`/api/minutas/${plantilla.idMinuta}`)
+
+    plantillas.value = plantillas.value.filter(
+      item => item.idMinuta !== plantilla.idMinuta
+    )
+
+    if (
+      Number(idPlantillaSeleccionada.value) ===
+      plantilla.idMinuta
+    ) {
+      idPlantillaSeleccionada.value = ''
+    }
+
+    if (idPlantillaDetalle.value === plantilla.idMinuta) {
+      idPlantillaDetalle.value = null
+    }
+
+    mensajeExito.value = 'Plantilla eliminada correctamente.'
+  } catch (error) {
+    console.error(error)
+    mensajeError.value = 'No se pudo eliminar la plantilla.'
+  } finally {
+    eliminandoPlantilla.value = null
   }
 }
 
@@ -294,7 +341,7 @@ onMounted(() => {
                   :key="plantilla.idMinuta"
                   class="col-md-6"
                 >
-                  <label
+                  <div
                     class="card h-100 plantilla-card"
                     :class="{
                       seleccionada:
@@ -303,28 +350,110 @@ onMounted(() => {
                     }"
                   >
                     <div class="card-body">
-                      <div class="d-flex gap-2">
-                        <input
-                          v-model="idPlantillaSeleccionada"
-                          class="form-check-input mt-1"
-                          type="radio"
-                          name="plantilla"
-                          :value="plantilla.idMinuta"
-                        />
+                      <div class="d-flex justify-content-between gap-3">
+                        <label class="d-flex gap-2 flex-grow-1 seleccion-plantilla">
+                          <input
+                            v-model="idPlantillaSeleccionada"
+                            class="form-check-input mt-1"
+                            type="radio"
+                            name="plantilla"
+                            :value="plantilla.idMinuta"
+                          />
 
-                        <div>
-                          <h6 class="mb-1">
-                            {{ plantilla.nombre }}
-                          </h6>
+                          <div>
+                            <h6 class="mb-1">
+                              {{ plantilla.nombre }}
+                            </h6>
 
-                          <small class="text-secondary">
-                            {{ plantilla.dias?.length || 0 }}
-                            día(s) alimenticio(s)
-                          </small>
+                            <small class="text-secondary">
+                              {{ plantilla.dias?.length || 0 }}
+                              día(s) alimenticio(s)
+                            </small>
+                          </div>
+                        </label>
+
+                        <div class="d-flex gap-1 align-self-start">
+                          <button
+                            class="btn btn-sm btn-outline-success"
+                            type="button"
+                            title="Ver contenido"
+                            @click="alternarDetallePlantilla(plantilla.idMinuta)"
+                          >
+                            <i
+                              class="bi"
+                              :class="
+                                idPlantillaDetalle === plantilla.idMinuta
+                                  ? 'bi-chevron-up'
+                                  : 'bi-eye'
+                              "
+                            ></i>
+                          </button>
+
+                          <button
+                            class="btn btn-sm btn-outline-danger"
+                            type="button"
+                            title="Eliminar plantilla"
+                            :disabled="eliminandoPlantilla === plantilla.idMinuta"
+                            @click="eliminarPlantilla(plantilla)"
+                          >
+                            <span
+                              v-if="eliminandoPlantilla === plantilla.idMinuta"
+                              class="spinner-border spinner-border-sm"
+                            ></span>
+                            <i v-else class="bi bi-trash"></i>
+                          </button>
                         </div>
                       </div>
                     </div>
-                  </label>
+
+                    <div
+                      v-if="idPlantillaDetalle === plantilla.idMinuta"
+                      class="border-top p-3 bg-light detalle-plantilla"
+                    >
+                      <div
+                        v-for="dia in plantilla.dias"
+                        :key="dia.idDiaAlimenticio || dia.diaSemana"
+                        class="mb-3 last-margin-zero"
+                      >
+                        <div class="d-flex justify-content-between mb-2">
+                          <strong>{{ dia.diaSemana }}</strong>
+                          <span class="badge text-bg-success">
+                            {{ dia.caloriasTotales }} kcal
+                          </span>
+                        </div>
+
+                        <ul class="list-group list-group-flush rounded border">
+                          <li
+                            v-for="comida in dia.comidas"
+                            :key="comida.idComida"
+                            class="list-group-item px-3 py-2"
+                          >
+                            <div class="d-flex justify-content-between">
+                              <strong>{{ comida.nombre }}</strong>
+                              <span class="text-secondary">
+                                {{ comida.horario?.substring(0, 5) }}
+                              </span>
+                            </div>
+
+                            <small class="text-secondary">
+                              {{
+                                comida.alimentos
+                                  ?.map(alimento => alimento.nombre)
+                                  .join(', ') || 'Sin alimentos'
+                              }}
+                            </small>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <div
+                        v-if="!plantilla.dias?.length"
+                        class="text-secondary"
+                      >
+                        Esta plantilla no tiene días configurados.
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -402,10 +531,22 @@ onMounted(() => {
 
 <style scoped>
 .plantilla-card {
-  cursor: pointer;
   transition:
     transform 0.15s ease,
     border-color 0.15s ease;
+}
+
+.seleccion-plantilla {
+  cursor: pointer;
+}
+
+.detalle-plantilla {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.last-margin-zero:last-child {
+  margin-bottom: 0 !important;
 }
 
 .plantilla-card:hover {
