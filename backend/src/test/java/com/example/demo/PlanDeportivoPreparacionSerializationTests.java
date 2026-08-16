@@ -13,6 +13,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,7 +25,14 @@ class PlanDeportivoPreparacionSerializationTests {
         Deportista deportista = new Deportista();
         deportista.setIdUsuario(1L);
         deportista.setNombreUsuario("Deportista");
-        ReflectionTestUtils.setField(deportista, "limitaciones", new HashSet<Limitacion>());
+
+        Limitacion lesion = new Limitacion();
+        lesion.setIdLimitacion(5L);
+        lesion.setTipo("Lesion");
+        lesion.setDescripcion("Rodilla");
+        lesion.setSeveridad("Baja");
+        lesion.setDeportistas(Set.of(deportista));
+        ReflectionTestUtils.setField(deportista, "limitaciones", Set.of(lesion));
         ReflectionTestUtils.setField(deportista, "planes", new HashSet<PlanDeportivo>());
         ReflectionTestUtils.setField(deportista, "valoraciones", new HashSet<Valoracion>());
 
@@ -63,6 +71,7 @@ class PlanDeportivoPreparacionSerializationTests {
         assertTrue(json.contains("\"valoracionesRecientes\""));
         assertTrue(json.contains("\"ejerciciosFiltrados\""));
         assertTrue(json.contains("\"Sentadilla\""));
+        assertTrue(json.contains("\"lesion\":{\"idLimitacion\":5,\"tipo\":\"Lesion\",\"descripcion\":\"Rodilla\",\"severidad\":\"Baja\"}"));
         assertFalse(json.contains("\"deportistas\""));
         assertFalse(json.contains("\"planDeportivo\""));
     }
