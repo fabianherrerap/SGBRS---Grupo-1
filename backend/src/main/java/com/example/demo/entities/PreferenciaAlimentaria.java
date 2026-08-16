@@ -21,10 +21,13 @@ public class PreferenciaAlimentaria {
     @ManyToOne
     @MapsId("idUsuario")
     @JoinColumn(name = "idUsuario")
-    private Usuario usuario;
+    private Deportista deportista;
 
-    @Column(name = "tipo_preferencia", length = 10)
-    private String tipo;
+    @Column(name = "preferencia")
+    private Boolean preferencia;
+
+    @Column(name = "alimento", length = 10)
+    private String alimento;
 
     @Column(name = "descripcion_preferencia", length = 50)
     private String descripcion;
