@@ -1,13 +1,10 @@
 package com.example.demo.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.PrimaryKeyJoinColumn;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -20,4 +17,10 @@ import lombok.NoArgsConstructor;
 public class Nutricionista extends Usuario{
     @Column(name = "numero_usuarios")
     private int numeroUsuarios;
+
+
+    @OneToMany(mappedBy = "nutricionista")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<Deportista> deportistas = new ArrayList<>();
 }

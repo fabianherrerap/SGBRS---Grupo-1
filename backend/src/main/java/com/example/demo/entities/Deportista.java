@@ -1,20 +1,18 @@
 package com.example.demo.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.PrimaryKeyJoinColumn;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
 import java.util.Set;
 
-
+@Getter
+@Setter
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @Entity
@@ -128,4 +126,10 @@ public class Deportista extends Usuario {
     private Set<Valoracion> valoraciones;
 
     
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_nutricionista")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Nutricionista nutricionista;
 }
