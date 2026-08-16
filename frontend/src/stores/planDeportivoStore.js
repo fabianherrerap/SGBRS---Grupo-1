@@ -36,7 +36,7 @@ export const usePlanDeportivoStore = defineStore('planDeportivo', {
       }
     },
 
-    //  Guardar el plan con sus 5 rutinas
+    // Guardar el plan semanal con sus 25 rutinas
     async crearPlan(planData) {
       this.loading = true;
       this.error = null;

@@ -46,6 +46,10 @@ public class Rutina {
 
     @Column(name = "tipo")
     private String tipo;
+
+    // Nullable para mantener compatibilidad con rutinas creadas antes del plan semanal por días.
+    @Column(name = "dia", nullable = true)
+    private String dia;
     
 
     // n:n entre Rutina y Ejercicio

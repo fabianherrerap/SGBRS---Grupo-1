@@ -31,7 +31,7 @@ public class PlanDeportivoController{
     }
 
     /**
-     * PANTALLA 2: Guardar el plan semanal definitivo con sus 5 variantes.
+     * Guardar el plan semanal definitivo con 5 días de entrenamiento.
      * POST /api/planes-deportivos
      */
     @PostMapping

@@ -16,8 +16,10 @@ import com.example.demo.services.RutinaService;
 import com.example.demo.services.ValoracionService;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -32,6 +34,10 @@ import static org.mockito.Mockito.when;
 
 class PlanDeportivoServiceTests {
 
+    private static final List<String> DIAS_ENTRENAMIENTO = List.of(
+        "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"
+    );
+
     @Test
     void usaDescripcionDeLaLesionComoFiltro() {
         Dependencias dependencias = new Dependencias();
@@ -39,7 +45,6 @@ class PlanDeportivoServiceTests {
         Limitacion lesion = new Limitacion();
         lesion.setTipo("Lesion");
         lesion.setDescripcion("Rodilla");
-
         when(deportista.getLesion()).thenReturn(lesion);
         List<Ejercicio> ejercicios = List.of(new Ejercicio());
         dependencias.preparar(deportista, ejercicios, "Rodilla");
@@ -64,101 +69,180 @@ class PlanDeportivoServiceTests {
     }
 
     @Test
-    void rechazaUnaComposicionDistintaDeUnaNormalUnaBajaYTresOcupado() {
+    void aceptaPlanConDosDescansosYCincoDiasConCincoVariantes() {
         Dependencias dependencias = new Dependencias();
-        PlanDeportivoreqDTO request = requestConRutinas(List.of(
-            rutina("NORMAL", ejercicio("Fuerza")),
-            rutina("NORMAL", ejercicio("Fuerza")),
-            rutina("INTENSIDAD BAJA", ejercicio("Movilidad")),
-            rutina("OCUPADO", ejercicio("Cardio")),
-            rutina("OCUPADO", ejercicio("Cardio"))
-        ));
+        prepararPersistencia(dependencias);
+        PlanDeportivoreqDTO request = requestValido();
+
+        dependencias.service.generarYAsignarPlan(request);
+
+        verify(dependencias.rutinaService, times(25)).guardarRutina(any(Rutina.class));
+        assertEquals(25, request.getRutinas().getRutinas().size());
+        assertEquals(Set.copyOf(DIAS_ENTRENAMIENTO), request.getRutinas().getRutinas().stream()
+            .map(Rutina::getDia).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    @Test
+    void rechazaUnoOTresDiasDeDescanso() {
+        Dependencias dependencias = new Dependencias();
+        for (List<String> descansos : List.of(List.of("SABADO"), List.of("VIERNES", "SABADO", "DOMINGO"))) {
+            PlanDeportivoreqDTO request = requestValido();
+            request.setDiasDescanso(descansos);
+            assertThrows(IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(request));
+        }
+    }
+
+    @Test
+    void rechazaDiasDeDescansoDuplicados() {
+        Dependencias dependencias = new Dependencias();
+        PlanDeportivoreqDTO request = requestValido();
+        request.setDiasDescanso(List.of("SABADO", "SABADO"));
 
         IllegalArgumentException error = assertThrows(
-            IllegalArgumentException.class,
-            () -> dependencias.service.generarYAsignarPlan(request)
+            IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(request)
         );
+        assertTrue(error.getMessage().contains("distintos"));
+    }
 
+    @Test
+    void rechazaDiaInvalido() {
+        Dependencias dependencias = new Dependencias();
+        PlanDeportivoreqDTO request = requestValido();
+        request.getRutinas().getRutinas().get(0).setDia("FERIADO");
+
+        IllegalArgumentException error = assertThrows(
+            IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(request)
+        );
+        assertTrue(error.getMessage().contains("día válido"));
+    }
+
+    @Test
+    void rechazaRutinaEnDiaDeDescansoYMasDeCincoDiasDeEntrenamiento() {
+        Dependencias dependencias = new Dependencias();
+        PlanDeportivoreqDTO request = requestValido();
+        request.getRutinas().getRutinas().get(0).setDia("SABADO");
+
+        IllegalArgumentException error = assertThrows(
+            IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(request)
+        );
+        assertTrue(error.getMessage().contains("descanso"));
+    }
+
+    @Test
+    void rechazaVeinticuatroOVeintiseisRutinas() {
+        Dependencias dependencias = new Dependencias();
+        PlanDeportivoreqDTO con24 = requestValido();
+        con24.getRutinas().getRutinas().remove(0);
+        PlanDeportivoreqDTO con26 = requestValido();
+        con26.getRutinas().getRutinas().add(rutina("LUNES", "NORMAL", ejercicio("Fuerza")));
+
+        assertThrows(IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(con24));
+        assertThrows(IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(con26));
+    }
+
+    @Test
+    void rechazaDistribucionIncorrectaDentroDeUnDia() {
+        Dependencias dependencias = new Dependencias();
+        PlanDeportivoreqDTO request = requestValido();
+        request.getRutinas().getRutinas().stream()
+            .filter(rutina -> "LUNES".equals(rutina.getDia()) && "NORMAL".equals(rutina.getTipo()))
+            .findFirst().orElseThrow().setTipo("OCUPADO");
+
+        IllegalArgumentException error = assertThrows(
+            IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(request)
+        );
         assertTrue(error.getMessage().contains("1 rutina NORMAL"));
+    }
+
+    @Test
+    void rechazaMenosDeCincoDiasDeEntrenamientoAunqueHayaVeinticincoRutinas() {
+        Dependencias dependencias = new Dependencias();
+        PlanDeportivoreqDTO request = requestValido();
+        request.getRutinas().getRutinas().stream()
+            .filter(rutina -> "VIERNES".equals(rutina.getDia()))
+            .forEach(rutina -> rutina.setDia("JUEVES"));
+
+        IllegalArgumentException error = assertThrows(
+            IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(request)
+        );
+        assertTrue(error.getMessage().contains("exactamente 5 días"));
     }
 
     @Test
     void rechazaRutinaOcupadoMayorA30Minutos() {
         Dependencias dependencias = new Dependencias();
-        Ejercicio ejercicioLargo = ejercicio("Cardio");
+        PlanDeportivoreqDTO request = requestValido();
+        Rutina ocupada = request.getRutinas().getRutinas().stream()
+            .filter(rutina -> "OCUPADO".equals(rutina.getTipo())).findFirst().orElseThrow();
+        Ejercicio ejercicioLargo = ocupada.getEjercicios().iterator().next();
         when(dependencias.ejercicioService.obtenerDuracionTotalEnSegundos(ejercicioLargo)).thenReturn(1801);
-        PlanDeportivoreqDTO request = requestConRutinas(List.of(
-            rutina("NORMAL", ejercicio("Fuerza")),
-            rutina("INTENSIDAD BAJA", ejercicio("Movilidad")),
-            rutina("OCUPADO", ejercicioLargo),
-            rutina("OCUPADO", ejercicio("Cardio")),
-            rutina("OCUPADO", ejercicio("Cardio"))
-        ));
 
         IllegalArgumentException error = assertThrows(
-            IllegalArgumentException.class,
-            () -> dependencias.service.generarYAsignarPlan(request)
+            IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(request)
         );
-
         assertTrue(error.getMessage().contains("30 minutos"));
     }
 
     @Test
     void rechazaEjercicioNoPermitidoEnIntensidadBaja() {
         Dependencias dependencias = new Dependencias();
-        PlanDeportivoreqDTO request = requestConRutinas(List.of(
-            rutina("NORMAL", ejercicio("Fuerza")),
-            rutina("INTENSIDAD BAJA", ejercicio("Fuerza")),
-            rutina("OCUPADO", ejercicio("Cardio")),
-            rutina("OCUPADO", ejercicio("Cardio")),
-            rutina("OCUPADO", ejercicio("Cardio"))
-        ));
+        PlanDeportivoreqDTO request = requestValido();
+        Rutina baja = request.getRutinas().getRutinas().stream()
+            .filter(rutina -> "INTENSIDAD BAJA".equals(rutina.getTipo())).findFirst().orElseThrow();
+        baja.setEjercicios(new HashSet<>(List.of(ejercicio("Fuerza"))));
 
         IllegalArgumentException error = assertThrows(
-            IllegalArgumentException.class,
-            () -> dependencias.service.generarYAsignarPlan(request)
+            IllegalArgumentException.class, () -> dependencias.service.generarYAsignarPlan(request)
         );
-
         assertTrue(error.getMessage().contains("intensidad baja"));
     }
 
     @Test
-    void guardaPrimeroElPlanYLuegoCincoRutinasConMultiplesEjercicios() {
+    void guardaPrimeroElPlanYLuegoVeinticincoRutinasConDiaYMultiplesEjercicios() {
         Dependencias dependencias = new Dependencias();
-        Deportista deportista = new Deportista();
-        when(dependencias.deportistaService.sobtenerPerfilPorId(1L)).thenReturn(deportista);
-        when(dependencias.planRepository.save(any(PlanDeportivo.class))).thenAnswer(invocacion -> {
-            PlanDeportivo plan = invocacion.getArgument(0);
-            plan.setId(99L);
-            return plan;
-        });
-
-        Rutina normal = rutina("NORMAL", ejercicio("Fuerza"), ejercicio("Cardio"));
-        PlanDeportivoreqDTO request = requestConRutinas(List.of(
-            normal,
-            rutina("INTENSIDAD BAJA", ejercicio("Movilidad")),
-            rutina("OCUPADO", ejercicio("Cardio")),
-            rutina("OCUPADO", ejercicio("Cardio")),
-            rutina("OCUPADO", ejercicio("Cardio"))
-        ));
+        prepararPersistencia(dependencias);
+        PlanDeportivoreqDTO request = requestValido();
+        Rutina normal = request.getRutinas().getRutinas().get(0);
+        normal.getEjercicios().add(ejercicio("Cardio"));
 
         dependencias.service.generarYAsignarPlan(request);
 
         var orden = inOrder(dependencias.planRepository, dependencias.rutinaService);
         orden.verify(dependencias.planRepository).save(any(PlanDeportivo.class));
-        orden.verify(dependencias.rutinaService, times(5)).guardarRutina(any(Rutina.class));
+        orden.verify(dependencias.rutinaService, times(25)).guardarRutina(any(Rutina.class));
         for (Rutina rutina : request.getRutinas().getRutinas()) {
             assertEquals(99L, rutina.getPlanDeportivo().getId());
+            assertTrue(DIAS_ENTRENAMIENTO.contains(rutina.getDia()));
         }
         assertEquals(2, normal.getEjercicios().size());
     }
 
-    private static PlanDeportivoreqDTO requestConRutinas(List<Rutina> rutinas) {
-        return new PlanDeportivoreqDTO(1L, 1L, "VALIDO", new RutinaDTO(rutinas, 0));
+    private static void prepararPersistencia(Dependencias dependencias) {
+        when(dependencias.deportistaService.sobtenerPerfilPorId(1L)).thenReturn(new Deportista());
+        when(dependencias.planRepository.save(any(PlanDeportivo.class))).thenAnswer(invocacion -> {
+            PlanDeportivo plan = invocacion.getArgument(0);
+            plan.setId(99L);
+            return plan;
+        });
     }
 
-    private static Rutina rutina(String tipo, Ejercicio... ejercicios) {
+    private static PlanDeportivoreqDTO requestValido() {
+        List<Rutina> rutinas = new ArrayList<>();
+        for (String dia : DIAS_ENTRENAMIENTO) {
+            rutinas.add(rutina(dia, "NORMAL", ejercicio("Fuerza")));
+            rutinas.add(rutina(dia, "INTENSIDAD BAJA", ejercicio("Movilidad")));
+            rutinas.add(rutina(dia, "OCUPADO", ejercicio("Cardio")));
+            rutinas.add(rutina(dia, "OCUPADO", ejercicio("Cardio")));
+            rutinas.add(rutina(dia, "OCUPADO", ejercicio("Cardio")));
+        }
+        return new PlanDeportivoreqDTO(
+            1L, 1L, "VALIDO", List.of("SABADO", "DOMINGO"), new RutinaDTO(rutinas, 0)
+        );
+    }
+
+    private static Rutina rutina(String dia, String tipo, Ejercicio... ejercicios) {
         Rutina rutina = new Rutina();
+        rutina.setDia(dia);
         rutina.setTipo(tipo);
         rutina.setEjercicios(new HashSet<>(List.of(ejercicios)));
         return rutina;
@@ -177,11 +261,7 @@ class PlanDeportivoServiceTests {
         private final PlanDeportivoRepository planRepository = mock(PlanDeportivoRepository.class);
         private final RutinaService rutinaService = mock(RutinaService.class);
         private final PlanDeportivoService service = new PlanDeportivoService(
-            deportistaService,
-            ejercicioService,
-            valoracionService,
-            planRepository,
-            rutinaService
+            deportistaService, ejercicioService, valoracionService, planRepository, rutinaService
         );
 
         private void preparar(Deportista deportista, List<Ejercicio> ejercicios, String filtro) {

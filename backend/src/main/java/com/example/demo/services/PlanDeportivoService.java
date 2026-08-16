@@ -14,9 +14,16 @@ import com.example.demo.dto.PlanDeportivoPreparacionDTO;
 
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class PlanDeportivoService {
+
+    private static final Set<String> DIAS_SEMANA = Set.of(
+        "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "DOMINGO"
+    );
 
     private final DeportistaService deportistaServ;
     private final EjercicioService ejercicioServ;
@@ -75,17 +82,62 @@ public class PlanDeportivoService {
 
     /**
      * Método de Soporte Interno (Sin versión de controlador)
-     * Valida que las 5 variantes cumplan estrictamente las reglas en el Backend.
+     * Valida los descansos y las 5 variantes de cada día de entrenamiento.
      */
-    private void validarReglasVariantes(RutinaDTO rutinasdto) {
-        // Validar que se envíen exactamente 5 variantes
-        if (rutinasdto == null || rutinasdto.getRutinas() == null || rutinasdto.getRutinas().size() != 5) {
-            throw new IllegalArgumentException("El plan debe contener exactamente 5 variantes de rutinas.");
+    private void validarReglasVariantes(PlanDeportivoreqDTO request) {
+        List<String> descansosRecibidos = request.getDiasDescanso();
+        if (descansosRecibidos == null || descansosRecibidos.size() != 2) {
+            throw new IllegalArgumentException("El plan debe indicar exactamente 2 días de descanso.");
         }
 
-        List <Rutina> rutinas = rutinasdto.getRutinas();
-        if (rutinas.stream().anyMatch(rutina -> rutina == null || rutina.getTipo() == null)) {
-            throw new IllegalArgumentException("Todas las rutinas deben indicar un tipo.");
+        Set<String> diasDescanso = descansosRecibidos.stream()
+            .map(this::normalizarDia)
+            .collect(Collectors.toSet());
+        if (diasDescanso.size() != 2) {
+            throw new IllegalArgumentException("Los 2 días de descanso deben ser distintos.");
+        }
+        if (!DIAS_SEMANA.containsAll(diasDescanso)) {
+            throw new IllegalArgumentException("Los días de descanso deben ser días válidos de la semana.");
+        }
+
+        RutinaDTO rutinasdto = request.getRutinas();
+        if (rutinasdto == null || rutinasdto.getRutinas() == null || rutinasdto.getRutinas().size() != 25) {
+            throw new IllegalArgumentException("El plan semanal debe contener exactamente 25 rutinas.");
+        }
+
+        List<Rutina> rutinas = rutinasdto.getRutinas();
+        if (rutinas.stream().anyMatch(rutina -> rutina == null || rutina.getTipo() == null || rutina.getDia() == null)) {
+            throw new IllegalArgumentException("Todas las rutinas deben indicar un día y un tipo.");
+        }
+
+        for (Rutina rutina : rutinas) {
+            rutina.setDia(normalizarDia(rutina.getDia()));
+            if (!DIAS_SEMANA.contains(rutina.getDia())) {
+                throw new IllegalArgumentException("Cada rutina debe pertenecer a un día válido de la semana.");
+            }
+            if (diasDescanso.contains(rutina.getDia())) {
+                throw new IllegalArgumentException("Un día de descanso no puede contener rutinas.");
+            }
+        }
+
+        Set<String> diasEntrenamiento = DIAS_SEMANA.stream()
+            .filter(dia -> !diasDescanso.contains(dia))
+            .collect(Collectors.toSet());
+        Map<String, List<Rutina>> rutinasPorDia = rutinas.stream()
+            .collect(Collectors.groupingBy(Rutina::getDia));
+
+        if (!rutinasPorDia.keySet().equals(diasEntrenamiento)) {
+            throw new IllegalArgumentException("El plan debe contener rutinas para exactamente 5 días de entrenamiento.");
+        }
+
+        for (String dia : diasEntrenamiento) {
+            validarRutinasDelDia(dia, rutinasPorDia.get(dia));
+        }
+    }
+
+    private void validarRutinasDelDia(String dia, List<Rutina> rutinas) {
+        if (rutinas == null || rutinas.size() != 5) {
+            throw new IllegalArgumentException("El día " + dia + " debe contener exactamente 5 rutinas.");
         }
 
         long normales = rutinas.stream().filter(rutina -> "NORMAL".equalsIgnoreCase(rutina.getTipo())).count();
@@ -94,7 +146,7 @@ public class PlanDeportivoService {
 
         if (normales != 1 || intensidadBaja != 1 || ocupadas != 3) {
             throw new IllegalArgumentException(
-                "El plan debe contener 1 rutina NORMAL, 1 INTENSIDAD BAJA y 3 OCUPADO."
+                "El día " + dia + " debe contener 1 rutina NORMAL, 1 INTENSIDAD BAJA y 3 OCUPADO."
             );
         }
 
@@ -116,6 +168,10 @@ public class PlanDeportivoService {
                 }
             }
         }
+    }
+
+    private String normalizarDia(String dia) {
+        return dia == null ? null : dia.trim().toUpperCase();
     }
 
     private int calcularDuracion(Rutina rutina) {
@@ -147,7 +203,7 @@ public class PlanDeportivoService {
         }
 
         // Ejecutar validación interna de las reglas de negocio del caso de uso
-        validarReglasVariantes(request.getRutinas());
+        validarReglasVariantes(request);
 
         // Mapear el DTO a la entidad de persistencia (JPA/Hibernate)
         PlanDeportivo nuevoPlan = new PlanDeportivo();
