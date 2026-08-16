@@ -18,4 +18,6 @@ public class MinutaResponseDTO {
     private LocalDate fechaFin;
     private String estado;
     private List<DiaAlimenticioResponseDTO> dias;
+    private String nombre;
+    private Boolean esPlantilla;
 }

@@ -48,7 +48,7 @@ public class UsuarioService {
         nuevoUsuario.setNombreUsuario(request.getNombre());
         nuevoUsuario.setApellidoUsuario(request.getApellido());
         nuevoUsuario.setCorreo(request.getCorreo());
-        nuevoUsuario.setContrasena(passwordEncoder.encode(request.getContrasena()));
+        nuevoUsuario.setContraseña(passwordEncoder.encode(request.getContrasena()));
 
         usuarioRepo.save(nuevoUsuario);
         return "Usuario registrado con éxito";

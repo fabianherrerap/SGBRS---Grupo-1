@@ -25,5 +25,15 @@ public interface MinutaRepository extends JpaRepository<Minuta, Long> {
 
     List<Minuta> findByDeportista_IdUsuario(Long idDeportista);
 
+    List<Minuta>
+    findByNutricionista_IdUsuarioAndEsPlantillaTrueAndNombreContainingIgnoreCase(
+            Long idNutricionista,
+            String nombre
+    );
+
+    List<Minuta>
+    findByNutricionista_IdUsuarioAndEsPlantillaFalse(
+            Long idNutricionista
+    );
 
 }

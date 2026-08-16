@@ -147,9 +147,16 @@ public class MinutaService {
         respuesta.setIdNutricionista(
                 minuta.getNutricionista().getIdUsuario()
         );
-        respuesta.setIdDeportista(
-                minuta.getDeportista().getIdUsuario()
-        );
+
+        if (minuta.getDeportista() != null) {
+            respuesta.setIdDeportista(
+                    minuta.getDeportista().getIdUsuario()
+            );
+        }
+
+        respuesta.setNombre(minuta.getNombre());
+        respuesta.setEsPlantilla(minuta.getEsPlantilla());
+
         respuesta.setFechaInicio(minuta.getFechaInicio());
         respuesta.setFechaFin(minuta.getFechaFin());
         respuesta.setEstado(minuta.getEstado());
@@ -163,6 +170,9 @@ public class MinutaService {
                         .toList();
 
         respuesta.setDias(dias);
+
+        respuesta.setNombre(minuta.getNombre());
+        respuesta.setEsPlantilla(minuta.getEsPlantilla());
 
         return respuesta;
     }
@@ -329,11 +339,247 @@ public class MinutaService {
                 );
 
         return minutaRepository
-                .findByNutricionista_IdUsuario(idNutricionista)
+                .findByNutricionista_IdUsuarioAndEsPlantillaFalse(idNutricionista)
                 .stream()
                 .map(this::convertirMinuta)
                 .toList();
     }
 
 
+
+    @Transactional
+    public MinutaResponseDTO crearPlantilla(
+            PlantillaMinutaRequestDTO datos
+    ) {
+        Nutricionista nutricionista =
+                nutricionistaRepository
+                        .findById(datos.getIdNutricionista())
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Nutricionista no encontrado"
+                                )
+                        );
+
+        Minuta minuta = new Minuta();
+        minuta.setNutricionista(nutricionista);
+        minuta.setDeportista(null);
+        minuta.setNombre(datos.getNombre());
+        minuta.setEsPlantilla(true);
+        minuta.setEstado("PLANTILLA");
+
+        minuta = minutaRepository.save(minuta);
+
+        if (datos.getDias() != null) {
+
+            for (DiaAlimenticioRequestDTO datosDia :
+                    datos.getDias()) {
+
+                DiaAlimenticio dia = new DiaAlimenticio();
+                dia.setDiaSemana(datosDia.getDiaSemana());
+                dia.setCaloriasTotales(
+                        datosDia.getCaloriasTotales()
+                );
+
+                dia = diaAlimenticioRepository.save(dia);
+
+                MinutaDia minutaDia = new MinutaDia();
+                minutaDia.setMinuta(minuta);
+                minutaDia.setDiaAlimenticio(dia);
+
+                minutaDiaRepository.save(minutaDia);
+
+                if (datosDia.getComidas() != null) {
+
+                    for (ComidaRequestDTO datosComida :
+                            datosDia.getComidas()) {
+
+                        Comida comida = new Comida();
+                        comida.setNombre(datosComida.getNombre());
+                        comida.setHorario(datosComida.getHorario());
+
+                        comida = comidaRepository.save(comida);
+
+                        DiaComida diaComida = new DiaComida();
+                        diaComida.setDiaAlimenticio(dia);
+                        diaComida.setComida(comida);
+
+                        diaComidaRepository.save(diaComida);
+
+                        if (datosComida.getIdsAlimentos() != null) {
+
+                            for (Long idAlimento :
+                                    datosComida.getIdsAlimentos()) {
+
+                                Alimento alimento =
+                                        alimentoRepository
+                                                .findById(idAlimento)
+                                                .orElseThrow(() ->
+                                                        new RuntimeException(
+                                                                "Alimento no encontrado: "
+                                                                        + idAlimento
+                                                        )
+                                                );
+
+                                AlimentoComida relacion =
+                                        new AlimentoComida();
+
+                                relacion.setComida(comida);
+                                relacion.setAlimento(alimento);
+
+                                alimentoComidaRepository.save(
+                                        relacion
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return convertirMinuta(minuta);
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<MinutaResponseDTO> buscarPlantillas(
+            Long idNutricionista,
+            String nombre
+    ) {
+        nutricionistaRepository.findById(idNutricionista)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Nutricionista no encontrado"
+                        )
+                );
+
+        String textoBuscado =
+                nombre == null ? "" : nombre;
+
+        return minutaRepository
+                .findByNutricionista_IdUsuarioAndEsPlantillaTrueAndNombreContainingIgnoreCase(
+                        idNutricionista,
+                        textoBuscado
+                )
+                .stream()
+                .map(this::convertirMinuta)
+                .toList();
+    }
+
+    @Transactional
+    public MinutaResponseDTO asignarPlantilla(
+            Long idPlantilla,
+            AsignarPlantillaRequestDTO datos
+    ) {
+        // 1. Buscar y validar la plantilla.
+        Minuta plantilla = minutaRepository.findById(idPlantilla)
+                .orElseThrow(() ->
+                        new RuntimeException("Plantilla no encontrada")
+                );
+
+        if (!Boolean.TRUE.equals(plantilla.getEsPlantilla())) {
+            throw new RuntimeException(
+                    "La minuta seleccionada no es una plantilla"
+            );
+        }
+
+        // 2. Buscar al deportista que recibirá la minuta.
+        Deportista deportista = deportistaRepository
+                .findById(datos.getIdDeportista())
+                .orElseThrow(() ->
+                        new RuntimeException("Deportista no encontrado")
+                );
+
+        // 3. Crear una minuta normal copiando los datos generales.
+        Minuta nuevaMinuta = new Minuta();
+
+        nuevaMinuta.setNutricionista(plantilla.getNutricionista());
+        nuevaMinuta.setDeportista(deportista);
+        nuevaMinuta.setNombre(plantilla.getNombre());
+        nuevaMinuta.setEsPlantilla(false);
+        nuevaMinuta.setEstado("ACTIVA");
+        nuevaMinuta.setFechaInicio(datos.getFechaInicio());
+        nuevaMinuta.setFechaFin(datos.getFechaFin());
+
+        nuevaMinuta = minutaRepository.save(nuevaMinuta);
+
+        // 4. Buscar todos los días que pertenecen a la plantilla.
+        List<MinutaDia> relacionesDias =
+                minutaDiaRepository.findByMinuta_IdMinuta(idPlantilla);
+
+        for (MinutaDia relacionPlantilla : relacionesDias) {
+            DiaAlimenticio diaPlantilla =
+                    relacionPlantilla.getDiaAlimenticio();
+
+            // Copiar el día alimenticio.
+            DiaAlimenticio nuevoDia = new DiaAlimenticio();
+            nuevoDia.setDiaSemana(diaPlantilla.getDiaSemana());
+            nuevoDia.setCaloriasTotales(
+                    diaPlantilla.getCaloriasTotales()
+            );
+
+            nuevoDia = diaAlimenticioRepository.save(nuevoDia);
+
+            // Conectar el nuevo día con la nueva minuta.
+            MinutaDia nuevaRelacionDia = new MinutaDia();
+            nuevaRelacionDia.setMinuta(nuevaMinuta);
+            nuevaRelacionDia.setDiaAlimenticio(nuevoDia);
+
+            minutaDiaRepository.save(nuevaRelacionDia);
+
+            // 5. Buscar las comidas del día original.
+            List<DiaComida> relacionesComidas =
+                    diaComidaRepository
+                            .findByDiaAlimenticio_IdDiaAlimenticio(
+                                    diaPlantilla.getIdDiaAlimenticio()
+                            );
+
+            for (DiaComida relacionComidaPlantilla :
+                    relacionesComidas) {
+
+                Comida comidaPlantilla =
+                        relacionComidaPlantilla.getComida();
+
+                // Copiar la comida.
+                Comida nuevaComida = new Comida();
+                nuevaComida.setNombre(comidaPlantilla.getNombre());
+                nuevaComida.setHorario(comidaPlantilla.getHorario());
+
+                nuevaComida = comidaRepository.save(nuevaComida);
+
+                // Conectar la comida con el nuevo día.
+                DiaComida nuevaRelacionComida = new DiaComida();
+                nuevaRelacionComida.setDiaAlimenticio(nuevoDia);
+                nuevaRelacionComida.setComida(nuevaComida);
+
+                diaComidaRepository.save(nuevaRelacionComida);
+
+                // 6. Buscar los alimentos de la comida original.
+                List<AlimentoComida> relacionesAlimentos =
+                        alimentoComidaRepository
+                                .findByComida_IdComida(
+                                        comidaPlantilla.getIdComida()
+                                );
+
+                for (AlimentoComida relacionAlimento :
+                        relacionesAlimentos) {
+
+                    AlimentoComida nuevaRelacionAlimento =
+                            new AlimentoComida();
+
+                    nuevaRelacionAlimento.setComida(nuevaComida);
+
+                    // El alimento pertenece al catálogo, no se duplica.
+                    nuevaRelacionAlimento.setAlimento(
+                            relacionAlimento.getAlimento()
+                    );
+
+                    alimentoComidaRepository.save(
+                            nuevaRelacionAlimento
+                    );
+                }
+            }
+        }
+
+        return convertirMinuta(nuevaMinuta);
+    }
 }

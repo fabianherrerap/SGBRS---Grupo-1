@@ -25,7 +25,7 @@ public class Minuta {
     private Nutricionista nutricionista;
 
     @ManyToOne
-    @JoinColumn(name = "idDeportista", nullable = false)
+    @JoinColumn(name = "idDeportista", nullable = true)
     private Deportista deportista;
 
 
@@ -37,4 +37,10 @@ public class Minuta {
 
     @Column(name = "estado", length = 10)
     private String estado;
+
+    @Column(name = "nombre", length = 80)
+    private String nombre;
+
+    @Column(name = "esPlantilla", nullable = false)
+    private Boolean esPlantilla = false;
 }
