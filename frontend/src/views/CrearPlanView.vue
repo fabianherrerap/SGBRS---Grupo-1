@@ -129,123 +129,145 @@ onMounted(() => store.fetchPreparacion(deportistaId));
 </script>
 
 <template>
-  <main class="crear-plan-container">
-    <h1>Crear plan deportivo semanal</h1>
+  <main class="container py-4 py-lg-5">
+    <h1 class="mb-4">Crear plan deportivo semanal</h1>
 
-    <p v-if="store.loading && !store.preparacionData">Cargando datos del deportista...</p>
-    <p v-else-if="store.error && !store.preparacionData" class="mensaje error">{{ store.error }}</p>
+    <div v-if="store.loading && !store.preparacionData" class="alert alert-info" role="status">
+      Cargando datos del deportista...
+    </div>
+    <div v-else-if="store.error && !store.preparacionData" class="alert alert-danger" role="alert">
+      {{ store.error }}
+    </div>
 
     <template v-else-if="store.preparacionData">
-      <section class="info-section">
-        <h2>{{ store.preparacionData.infoDeportista.nombre }}</h2>
-        <p>Nivel físico: {{ store.preparacionData.infoDeportista.nivelFisico }}</p>
-        <p>Catálogo disponible: {{ catalogo.length }} ejercicios</p>
+      <section class="card bg-body-tertiary border-0 mb-4">
+        <div class="card-body">
+          <h2 class="h4 card-title">{{ store.preparacionData.infoDeportista.nombre }}</h2>
+          <p class="card-text mb-1">
+            <strong>Nivel físico:</strong> {{ store.preparacionData.infoDeportista.nivelFisico }}
+          </p>
+          <p class="card-text mb-0">
+            <strong>Catálogo disponible:</strong> {{ catalogo.length }} ejercicios
+          </p>
+        </div>
       </section>
 
-      <p v-if="mensajeValidacion" class="mensaje error">{{ mensajeValidacion }}</p>
+      <div v-if="mensajeValidacion" class="alert alert-danger" role="alert">
+        {{ mensajeValidacion }}
+      </div>
 
       <form @submit.prevent="submitPlan">
         <section
           v-for="(rutina, index) in rutinas"
           :key="`${rutina.tipo}-${index}`"
-          class="rutina-card"
+          class="card shadow-sm mb-4"
         >
-          <header class="rutina-header">
+          <header class="card-header d-flex flex-column flex-md-row justify-content-between gap-2 py-3">
             <div>
-              <h3>{{ rutina.titulo }}</h3>
-              <p v-if="rutina.tipo === 'INTENSIDAD BAJA'" class="ayuda">
+              <h3 class="h5 mb-1">{{ rutina.titulo }}</h3>
+              <p v-if="rutina.tipo === 'INTENSIDAD BAJA'" class="text-body-secondary small mb-0">
                 Catálogo limitado a actividades de movilidad, meditación o estiramiento.
               </p>
             </div>
-            <strong v-if="rutina.tipo === 'OCUPADO'" :class="{ limite: duracionRutina(rutina) > 1800 }">
+            <span
+              v-if="rutina.tipo === 'OCUPADO'"
+              class="badge align-self-start"
+              :class="duracionRutina(rutina) > 1800 ? 'text-bg-danger' : 'text-bg-primary'"
+            >
               {{ formatearDuracion(duracionRutina(rutina)) }} / 30 min
-            </strong>
+            </span>
           </header>
 
-          <div v-if="catalogoRutina(rutina).length" class="catalogo">
-            <label
-              v-for="ejercicio in catalogoRutina(rutina)"
-              :key="ejercicio.idEjercicio"
-              class="ejercicio-opcion"
-              :class="{ deshabilitado: opcionDeshabilitada(rutina, ejercicio) }"
-            >
-              <input
-                v-model="rutina.ejercicios"
-                type="checkbox"
-                :value="ejercicio"
-                :disabled="opcionDeshabilitada(rutina, ejercicio)"
-                @change="mostrarRevision = false"
+          <div class="card-body">
+            <div v-if="catalogoRutina(rutina).length" class="row g-2 mb-4">
+              <div
+                v-for="ejercicio in catalogoRutina(rutina)"
+                :key="ejercicio.idEjercicio"
+                class="col-12 col-md-6 col-xl-4"
               >
-              <span>
-                {{ ejercicio.nombre }}
-                <small>{{ ejercicio.tipo }} · {{ formatearDuracion(duracionEjercicio(ejercicio)) }}</small>
-              </span>
-            </label>
-          </div>
-          <p v-else class="mensaje advertencia">No hay ejercicios compatibles disponibles para esta rutina.</p>
+                <label
+                  class="form-check border rounded p-3 ps-5 h-100"
+                  :class="{ 'opacity-50': opcionDeshabilitada(rutina, ejercicio) }"
+                >
+                  <input
+                    v-model="rutina.ejercicios"
+                    class="form-check-input"
+                    type="checkbox"
+                    :value="ejercicio"
+                    :disabled="opcionDeshabilitada(rutina, ejercicio)"
+                    @change="mostrarRevision = false"
+                  >
+                  <span class="form-check-label fw-semibold">{{ ejercicio.nombre }}</span>
+                  <small class="d-block text-body-secondary mt-1">
+                    {{ ejercicio.tipo }} · {{ formatearDuracion(duracionEjercicio(ejercicio)) }}
+                  </small>
+                </label>
+              </div>
+            </div>
+            <div v-else class="alert alert-warning" role="alert">
+              No hay ejercicios compatibles disponibles para esta rutina.
+            </div>
 
-          <div class="seleccionados">
-            <h4>Ejercicios seleccionados ({{ rutina.ejercicios.length }})</h4>
-            <p v-if="!rutina.ejercicios.length" class="ayuda">Todavía no seleccionas ejercicios.</p>
-            <ul v-else>
-              <li v-for="ejercicio in rutina.ejercicios" :key="ejercicio.idEjercicio">
-                <span>{{ ejercicio.nombre }}</span>
-                <button type="button" class="quitar" @click="quitarEjercicio(rutina, ejercicio.idEjercicio)">
-                  Quitar
-                </button>
-              </li>
-            </ul>
+            <div>
+              <h4 class="h6">Ejercicios seleccionados ({{ rutina.ejercicios.length }})</h4>
+              <p v-if="!rutina.ejercicios.length" class="text-body-secondary mb-0">
+                Todavía no seleccionas ejercicios.
+              </p>
+              <ul v-else class="list-group">
+                <li
+                  v-for="ejercicio in rutina.ejercicios"
+                  :key="ejercicio.idEjercicio"
+                  class="list-group-item d-flex justify-content-between align-items-center gap-3"
+                >
+                  <span>{{ ejercicio.nombre }}</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    @click="quitarEjercicio(rutina, ejercicio.idEjercicio)"
+                  >
+                    Quitar
+                  </button>
+                </li>
+              </ul>
+            </div>
           </div>
         </section>
 
-        <button v-if="!mostrarRevision" type="button" class="principal" @click="prepararRevision">
-          Revisar plan
-        </button>
+        <div v-if="!mostrarRevision" class="d-flex justify-content-end">
+          <button type="button" class="btn btn-primary" @click="prepararRevision">
+            Revisar plan
+          </button>
+        </div>
 
-        <section v-else class="revision">
-          <h2>Revisión final</h2>
-          <ul>
-            <li v-for="(rutina, index) in rutinas" :key="`revision-${index}`">
-              <strong>{{ rutina.titulo }}:</strong>
-              {{ rutina.ejercicios.map((ejercicio) => ejercicio.nombre).join(', ') }}
-              <span v-if="rutina.tipo === 'OCUPADO'">({{ formatearDuracion(duracionRutina(rutina)) }})</span>
-            </li>
-          </ul>
-          <div class="acciones">
-            <button type="button" class="secundario" @click="mostrarRevision = false">Seguir editando</button>
-            <button type="submit" class="principal" :disabled="store.loading">
-              {{ store.loading ? 'Creando plan...' : 'Crear plan' }}
-            </button>
+        <section v-else class="card border-primary">
+          <div class="card-header bg-primary-subtle">
+            <h2 class="h4 mb-0">Revisión final</h2>
+          </div>
+          <div class="card-body">
+            <ul class="list-group list-group-flush mb-4">
+              <li
+                v-for="(rutina, index) in rutinas"
+                :key="`revision-${index}`"
+                class="list-group-item px-0"
+              >
+                <strong>{{ rutina.titulo }}:</strong>
+                {{ rutina.ejercicios.map((ejercicio) => ejercicio.nombre).join(', ') }}
+                <span v-if="rutina.tipo === 'OCUPADO'">
+                  ({{ formatearDuracion(duracionRutina(rutina)) }})
+                </span>
+              </li>
+            </ul>
+            <div class="d-flex flex-column flex-sm-row gap-2 justify-content-end">
+              <button type="button" class="btn btn-outline-secondary" @click="mostrarRevision = false">
+                Seguir editando
+              </button>
+              <button type="submit" class="btn btn-primary" :disabled="store.loading">
+                {{ store.loading ? 'Creando plan...' : 'Crear plan' }}
+              </button>
+            </div>
           </div>
         </section>
       </form>
     </template>
   </main>
 </template>
-
-<style scoped>
-.crear-plan-container { max-width: 1050px; margin: 0 auto; padding: 24px; font-family: sans-serif; color: #24302a; }
-.info-section, .revision { background: #f2f7f4; padding: 18px; border-radius: 10px; margin-bottom: 20px; }
-.info-section h2, .rutina-card h3, .seleccionados h4 { margin-top: 0; }
-.rutina-card { border: 1px solid #ccd8d0; padding: 18px; margin-bottom: 18px; border-radius: 10px; }
-.rutina-header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
-.catalogo { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin: 14px 0; }
-.ejercicio-opcion { display: flex; gap: 9px; padding: 10px; border: 1px solid #d9e1dc; border-radius: 7px; cursor: pointer; }
-.ejercicio-opcion small { display: block; color: #65736b; margin-top: 3px; }
-.deshabilitado { opacity: 0.5; cursor: not-allowed; }
-.seleccionados { margin-top: 16px; }
-.seleccionados ul, .revision ul { padding-left: 20px; }
-.seleccionados li { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.ayuda { color: #65736b; margin: 4px 0; }
-.mensaje { padding: 10px 12px; border-radius: 6px; }
-.error { color: #9d1c1c; background: #fff0f0; }
-.advertencia { color: #805b00; background: #fff8df; }
-.limite { color: #b42318; }
-button { border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; }
-button:disabled { opacity: 0.55; cursor: not-allowed; }
-.principal { background: #2f855a; color: white; }
-.secundario { background: #dfe8e2; color: #24302a; }
-.quitar { background: transparent; color: #a32020; padding: 4px 8px; }
-.acciones { display: flex; gap: 10px; justify-content: flex-end; }
-@media (max-width: 640px) { .rutina-header { flex-direction: column; } }
-</style>
