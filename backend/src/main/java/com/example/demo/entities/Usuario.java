@@ -43,11 +43,13 @@ public class Usuario {
     private String correoUsuario;
 
     @Column(name = "contraseña", length = 50, nullable = false)
-    private String contraseña;
+    private String contrasena;
 
     @Column(name = "correo", length = 50, nullable = false)
     private String correo;
-    
+
+    @Column(name = "estado", nullable = false)
+    private boolean estado;
 
     
 }
