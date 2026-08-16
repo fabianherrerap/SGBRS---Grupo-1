@@ -9,7 +9,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 
 // Temporal: después obtendremos este ID desde el usuario autenticado.
-const idNutricionista = 1
+const idNutricionista = authStore.idUsuario
 
 const deportistas = ref([])
 const plantillas = ref([])
@@ -127,6 +127,11 @@ const cerrarSesion = () => {
 }
 
 onMounted(() => {
+  if (!authStore.idUsuario) {
+    router.push('/login')
+    return
+  }
+
   cargarDeportistas()
   buscarPlantillas()
 })

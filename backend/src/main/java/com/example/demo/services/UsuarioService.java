@@ -20,6 +20,7 @@ import java.util.Optional;
 public class UsuarioService {
     private final UsuarioRepository usuarioRepo; // Inyeccion de dependencia por tipo constructor.
     private final PasswordEncoder passwordEncoder;
+    private final NutricionistaService nutricionistaService;
 
     @Transactional(readOnly = true) // Optimiza consultas de lectura al decirle a Hibernate y a la BD que solo es readOnly y que no va a modificar nada.
     public List<Usuario> encontrarTodosUsuarios(){
@@ -48,11 +49,20 @@ public class UsuarioService {
         nuevoUsuario.setApellidoUsuario(request.getApellido());
         nuevoUsuario.setCorreo(request.getCorreo());
         nuevoUsuario.setContrasena(passwordEncoder.encode(request.getContrasena()));
-        nuevoUsuario.setContrasena(passwordEncoder.encode(request.getContrasena()));
         nuevoUsuario.setEstado(true);
 
-        usuarioRepo.save(nuevoUsuario);
+        Usuario usuarioGuardado = usuarioRepo.save(nuevoUsuario);
+
+        //aqui se cambio para asignar el nutri o etrenador al registrar un deportista
+        if (usuarioGuardado instanceof Deportista deportistaGuardado) {
+            nutricionistaService.asignarNutricionistaAutomaticamente(
+                    deportistaGuardado.getIdUsuario()
+            );
+        }
+
         return "Usuario registrado con éxito";
+
+
     }
 
 

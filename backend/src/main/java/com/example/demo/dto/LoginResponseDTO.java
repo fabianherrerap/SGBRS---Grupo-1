@@ -11,4 +11,6 @@ import lombok.NoArgsConstructor;
 public class LoginResponseDTO {
     private String token;
     private String rol;
+    //agregue esto fabian
+    private Long idUsuario;
 }
