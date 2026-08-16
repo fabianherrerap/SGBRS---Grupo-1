@@ -1,5 +1,4 @@
 package com.example.demo.services;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.demo.repositories.PlanDeportivoRepository;
@@ -80,35 +79,61 @@ public class PlanDeportivoService {
      */
     private void validarReglasVariantes(RutinaDTO rutinasdto) {
         // Validar que se envíen exactamente 5 variantes
-        if (rutinasdto == null || rutinasdto.getRutinas().size() != 5) {
+        if (rutinasdto == null || rutinasdto.getRutinas() == null || rutinasdto.getRutinas().size() != 5) {
             throw new IllegalArgumentException("El plan debe contener exactamente 5 variantes de rutinas.");
         }
 
-        // Validar regla de "Día ocupado": Máximo 30 minutos por rutina
-        // Validar regla de "Intensidad baja": Contener ejercicios de meditación o estiramiento
         List <Rutina> rutinas = rutinasdto.getRutinas();
-        Integer limite =30*60;
-        for ( Rutina rutina : rutinas){
-            if ("OCUPADO".equalsIgnoreCase(rutina.getTipo()) && rutinaService.obtenerDuracionRutina(rutina.getSesionId()) > limite) {
-                throw new IllegalArgumentException("Las rutinas para días ocupados no pueden superar los 30 minutos.");
-            }
-            if ("INTENSIDAD BAJA".equalsIgnoreCase(rutina.getTipo())) {
-                for (Ejercicio ejercicio : rutina.getEjercicios()) {
-                    String tipo = ejercicio.getTipo();
-                    if ("MEDITACION".equalsIgnoreCase(tipo) == false && "ESTIRAMIENTO".equalsIgnoreCase(tipo) == false) {
-                        throw new IllegalArgumentException("Las rutinas de intensidad baja deben contener ejercicios de meditación o estiramiento.");
-
-                    }  
-                        
-                }
-            }
-
+        if (rutinas.stream().anyMatch(rutina -> rutina == null || rutina.getTipo() == null)) {
+            throw new IllegalArgumentException("Todas las rutinas deben indicar un tipo.");
         }
 
-        
+        long normales = rutinas.stream().filter(rutina -> "NORMAL".equalsIgnoreCase(rutina.getTipo())).count();
+        long intensidadBaja = rutinas.stream().filter(rutina -> "INTENSIDAD BAJA".equalsIgnoreCase(rutina.getTipo())).count();
+        long ocupadas = rutinas.stream().filter(rutina -> "OCUPADO".equalsIgnoreCase(rutina.getTipo())).count();
+
+        if (normales != 1 || intensidadBaja != 1 || ocupadas != 3) {
+            throw new IllegalArgumentException(
+                "El plan debe contener 1 rutina NORMAL, 1 INTENSIDAD BAJA y 3 OCUPADO."
+            );
+        }
+
+        int limiteSegundos = 30 * 60;
+        for (Rutina rutina : rutinas) {
+            if (rutina.getEjercicios() == null || rutina.getEjercicios().isEmpty()) {
+                throw new IllegalArgumentException("Cada rutina debe contener al menos un ejercicio.");
+            }
+
+            if ("OCUPADO".equalsIgnoreCase(rutina.getTipo()) && calcularDuracion(rutina) > limiteSegundos) {
+                throw new IllegalArgumentException("Las rutinas para días ocupados no pueden superar los 30 minutos.");
+            }
+
+            if ("INTENSIDAD BAJA".equalsIgnoreCase(rutina.getTipo())) {
+                for (Ejercicio ejercicio : rutina.getEjercicios()) {
+                    if (!esEjercicioBajaIntensidad(ejercicio)) {
+                        throw new IllegalArgumentException("Las rutinas de intensidad baja deben contener ejercicios de meditación o estiramiento.");
+                    }
+                }
+            }
+        }
     }
 
+    private int calcularDuracion(Rutina rutina) {
+        return rutina.getEjercicios().stream()
+            .mapToInt(ejercicioServ::obtenerDuracionTotalEnSegundos)
+            .sum();
+    }
 
+    private boolean esEjercicioBajaIntensidad(Ejercicio ejercicio) {
+        if (ejercicio == null || ejercicio.getTipo() == null) {
+            return false;
+        }
+
+        String tipo = ejercicio.getTipo().trim();
+        return "MOVILIDAD".equalsIgnoreCase(tipo)
+            || "MEDITACION".equalsIgnoreCase(tipo)
+            || "ESTIRAMIENTO".equalsIgnoreCase(tipo);
+    }
 
 
     /**
@@ -117,6 +142,10 @@ public class PlanDeportivoService {
      */
     @Transactional
     public void generarYAsignarPlan(PlanDeportivoreqDTO request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Los datos del plan son obligatorios.");
+        }
+
         // Ejecutar validación interna de las reglas de negocio del caso de uso
         validarReglasVariantes(request.getRutinas());
 
@@ -127,18 +156,15 @@ public class PlanDeportivoService {
         // buscar Deportista
         Deportista deportista = deportistaServ.sobtenerPerfilPorId(request.getDeportistaId());
         // guardar deportista en la lista de deportistas que pertenecen al plan
-        nuevoPlan.getDeportistas().add(deportista); 
-        // El repositorio guarda el plan y sus rutinas hijas en cascada
-        // en cacscada se guardan las rutinas hijas
+        nuevoPlan.getDeportistas().add(deportista);
+
+        // PlanDeportivo no tiene cascada hacia Rutina: primero se persiste el plan.
+        PlanDeportivo planPersistido = planSemanalRepo.save(nuevoPlan);
+
         for (Rutina rutina : request.getRutinas().getRutinas()) {
-            rutina.setPlanDeportivo(nuevoPlan);
+            rutina.setPlanDeportivo(planPersistido);
             rutinaService.guardarRutina(rutina);
-            
         }
-
-        planSemanalRepo.save(nuevoPlan);
-        
-
     }
     
 

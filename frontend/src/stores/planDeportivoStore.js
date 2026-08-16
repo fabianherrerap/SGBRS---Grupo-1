@@ -1,5 +1,16 @@
 import { defineStore } from 'pinia';
 
+const buildHeaders = () => {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = localStorage.getItem('token');
+
+  if (token && token !== 'null' && token !== 'undefined') {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  return headers;
+};
+
 export const usePlanDeportivoStore = defineStore('planDeportivo', {
   state: () => ({
     preparacionData: null,
@@ -7,34 +18,13 @@ export const usePlanDeportivoStore = defineStore('planDeportivo', {
     error: null,
   }),
   actions: {
-    //    Obtener la información previa del deportista
     async fetchPreparacion(deportistaId) {
       this.loading = true;
       this.error = null;
       try {
-        const response = await fetch(`http://localhost:8080/api/planes-deportivos/preparacion/${deportistaId}`);
-        if (!response.ok) throw new Error('Error al cargar la preparación');
-        this.preparacionData = await response.json();
-      } catch (error) {
-        this.error = error.message;
-      } finally {
-        this.loading = false;
-      }
-    },
-
-    async fetchPreparacion(deportistaId) {
-      this.loading = true;
-      this.error = null;
-      try {
-        // Recuperar el token guardado del login
-        const token = localStorage.getItem('token'); 
-
         const response = await fetch(`http://localhost:8080/api/planes-deportivos/preparacion/${deportistaId}`, {
           method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}` // Aquí inyectas la seguridad
-          }
+          headers: buildHeaders(),
         });
 
         if (!response.ok) throw new Error('Error al cargar la preparación');
@@ -53,12 +43,13 @@ export const usePlanDeportivoStore = defineStore('planDeportivo', {
       try {
         const response = await fetch('http://localhost:8080/api/planes-deportivos', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: buildHeaders(),
           body: JSON.stringify(planData),
         });
-        if (!response.ok) throw new Error('Error al crear el plan');
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          throw new Error(body?.message || body?.error || 'Error al crear el plan');
+        }
         return await response.json(); // Retorna el mensaje de éxito
       } catch (error) {
         this.error = error.message;

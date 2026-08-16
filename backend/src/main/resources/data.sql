@@ -54,6 +54,32 @@ INSERT INTO ejercicio (nombre, descripcion, tipo, lesion, series, repeticiones, 
 ('Marcha estática', 'Pasos simulados en el lugar levantando rodillas', 'Fuerza', NULL, NULL, NULL, 10, NULL, 'Ninguno'),
 ('Flexibilidad consciente sentado', 'Estiramientos adaptados para movilidad articular', 'Movilidad', NULL, NULL, NULL, 15, NULL, 'Silla');
 
+-- Ejercicios para lesion Lumbar
+INSERT INTO ejercicio (nombre, descripcion,tipo,lesion,series,repeticiones,duracion_minutos,duracion_segundos,equipo_necesario) VALUES
+('Gato-Camello','Movimiento controlado en cuatro apoyos arqueando y descendiendo suavemente la espalda sin forzar la zona lumbar','Movilidad','Lumbar',2,10,5,NULL,'Mat de ejercicio'),
+('Bascula Pelvica','Tumbado boca arriba con rodillas flexionadas, aplanar suavemente la zona lumbar contra el suelo contrayendo el abdomen','Movilidad','Lumbar',2,15,5,NULL,'Mat de ejercicio'),
+('Puente de Gluteos','Elevar la pelvis desde posicion tumbada manteniendo alineadas rodillas, cadera y hombros y activando los gluteos','Fuerza','Lumbar',3,12,5,NULL,'Mat de ejercicio'),
+('Bird-Dog','Desde cuatro apoyos extender brazo y pierna contraria manteniendo estable la espalda','Fuerza','Lumbar',2,16,5,NULL,'Mat de ejercicio'),
+('Rodillas al Pecho','Tumbado boca arriba, acercar suavemente ambas rodillas hacia el pecho para estirar la zona lumbar','Movilidad','Lumbar',2,NULL,4,NULL,'Mat de ejercicio'),
+('Rotacion Lumbar Pasiva','Tumbado boca arriba con brazos extendidos, desplazar suavemente las rodillas juntas hacia un lado manteniendo los hombros apoyados','Movilidad','Lumbar',2,NULL,4,NULL,'Mat de ejercicio'),
+('Estiramiento de Psoas','En posicion de estocada con una rodilla apoyada, desplazar suavemente la cadera hacia adelante para estirar el flexor de cadera','Movilidad','Lumbar',2,NULL,4,NULL,'Mat de ejercicio'),
+('Estiramiento del Piramidal','Tumbado boca arriba, cruzar un tobillo sobre la rodilla contraria y acercar suavemente la pierna hacia el pecho','Movilidad','Lumbar',2,NULL,3,NULL,'Mat de ejercicio'),
+('Caminata Suave para Movilidad Lumbar','Caminata de baja intensidad utilizada como actividad suave y calentamiento previo a ejercicios de movilidad','Movilidad','Lumbar',NULL,NULL,15,NULL,'Ninguno');
+
+-- Ejercicios para lesion Rodilla
+INSERT INTO ejercicio (nombre,descripcion,tipo,lesion,series,repeticiones,duracion_minutos,duracion_segundos,equipo_necesario) VALUES
+('Caminata Suave en el Sitio','Caminata suave en el sitio sin elevar demasiado las rodillas para realizar un calentamiento sin impacto','Movilidad','Rodilla',NULL,NULL,5,NULL,'Ninguno'),
+('Isometrico de Cuadriceps','Con la pierna estirada y una toalla debajo de la rodilla, presionar hacia abajo contrayendo el cuadriceps','Fuerza','Rodilla',3,10,4,NULL,'Toalla'),
+('Elevacion de Pierna Recta','Tumbado boca arriba, mantener una pierna estirada y elevarla de forma controlada hasta la altura de la rodilla contraria','Fuerza','Rodilla',3,12,5,NULL,'Mat de ejercicio'),
+('Puente de Gluteos para Rodilla','Tumbado boca arriba con las rodillas flexionadas, elevar la cadera activando los gluteos de forma controlada','Fuerza','Rodilla',3,12,5,NULL,'Mat de ejercicio'),
+('Abduccion de Cadera de Lado','Tumbado de lado, elevar la pierna superior manteniendola recta para fortalecer el gluteo medio','Fuerza','Rodilla',3,12,5,NULL,'Mat de ejercicio'),
+('Deslizamiento de Rodilla','Sentado, deslizar el pie hacia atras flexionando suavemente la rodilla solo hasta donde no genere dolor y volver a extender','Movilidad','Rodilla',2,15,6,NULL,'Silla'),
+('Estiramiento de Isquiotibiales','Sentado en el borde de una silla, extender una pierna y realizar una inclinacion suave manteniendo la espalda recta','Estiramiento','Rodilla',2,NULL,5,NULL,'Silla'),
+('Estiramiento de Gemelos','Apoyar las manos en una pared y llevar una pierna hacia atras manteniendo el talon apoyado para estirar la pantorrilla','Estiramiento','Rodilla',2,NULL,5,NULL,'Ninguno'),
+('Estiramiento de Cuadriceps con Toalla','Utilizar una toalla para acercar suavemente el pie hacia el gluteo sin forzar la flexion de la rodilla','Estiramiento','Rodilla',2,NULL,5,NULL,'Toalla'),
+('Relajacion con Piernas Elevadas','Permanecer tumbado con las piernas elevadas y apoyadas mientras se realiza respiracion lenta y relajada','Estiramiento','Rodilla',NULL,NULL,4,NULL,'Cojines');
+
+
 -- ========================================================================
 -- 2. USUARIOS (PADRE)
 -- ========================================================================
