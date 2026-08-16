@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import CrearPlanView from '../views/CrearPlanView.vue'
 import LoginView from '../views/LoginView.vue'
 import RegistroView from '../views/RegistroView.vue'
+import PreferenciaAlimentariaView from '../views/PreferenciaAlimentariaView.vue'
 import NutricionistaView from '../views/NutricionistaView.vue'
 
 const router = createRouter({
@@ -31,6 +32,13 @@ const router = createRouter({
       name: 'nutricionista',
       component: NutricionistaView
     }
+    ,
+    {
+      path: '/preferencia-alimentaria',
+      name: 'preferencia-alimentaria',
+      component: PreferenciaAlimentariaView
+    }
+
   ]
 })
 

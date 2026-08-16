@@ -43,16 +43,16 @@ const handleLogin = async () => {
   }
 
   try {
-    const response = await api.post('/api/auth/login', 
+    const response = await api.post('/api/auth/login',
     {
       correo: correo.value,
       contrasena: contrasena.value,
       rol: selectedRole.value
     });
 
-    const {token, rol} = response.data;
+    const { token, rol, idUsuario } = response.data
 
-    authStore.login(token);
+    authStore.login(token, idUsuario, rol)
 
     router.push(rutasPorRol[rol] || '/');
 
