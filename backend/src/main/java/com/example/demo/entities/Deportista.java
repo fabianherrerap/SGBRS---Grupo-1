@@ -54,11 +54,13 @@ public class Deportista extends Usuario {
         inverseJoinColumns = @JoinColumn(name = "id_limitacion") // Se conecta con la nueva PK simple de Limitacion
     )
     @JsonIgnoreProperties("deportistas")
+    @EqualsAndHashCode.Exclude
     private Set<Limitacion> limitaciones;
 
 
     @ManyToMany(mappedBy = "deportistas")
     @JsonIgnoreProperties("deportistas")
+    @EqualsAndHashCode.Exclude
     private Set<PlanDeportivo> planes;
     /**
      * Método para obtener las limitaciones del deportista
@@ -82,6 +84,7 @@ public class Deportista extends Usuario {
 
     @OneToMany(mappedBy = "deportista")
     @JsonIgnoreProperties("deportista") // evita circularidad
+    @EqualsAndHashCode.Exclude
     private Set<Valoracion> valoraciones;
 
     

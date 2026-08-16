@@ -25,7 +25,7 @@ INSERT INTO ejercicio (nombre, descripcion, tipo, lesion, series, repeticiones, 
 ('Descanso activo (caminata ligera)', 'Movimiento suave para promover la circulación', 'Cardio', NULL, NULL, NULL, 30, NULL, 'Ninguno'),
 ('Zancadas con mancuernas', 'Trabajo unilateral de piernas avanzando el paso', 'Fuerza', 'Rodilla', 3, 12, NULL, NULL, 'Mancuernas'),
 ('Press militar', 'Empuje vertical sobre la cabeza para hombros', 'Fuerza', 'Lumbar', 3, 10, NULL, NULL, 'Barra o Mancuernas'),
-('Elevaciones de talones', 'Fortalecimiento de pantorrillas mediante flexión plantar', 'Fuerza', NULL, 3, 15, NULL, NULL, 'Ninguno'),
+('Elevaciones de talones', 'Fortalecimiento de pantorrillas mediante flexión plantar', 'Fuerza', 'Tobillo', 3, 15, NULL, NULL, 'Ninguno'),
 ('Cardio (remo o escaladora)', 'Cardio exigente que involucra tren superior e inferior', 'Cardio', NULL, NULL, NULL, 20, NULL, 'Máquina de Remo o Escaladora'),
 ('Burpees', 'Movimiento multiarticular de alta demanda metabólica', 'HIIT', NULL, 3, 15, NULL, NULL, 'Ninguno'),
 ('Curl de bíceps con barra', 'Flexión de codos aislada para brazos', 'Fuerza', NULL, 3, 12, NULL, NULL, 'Barra'),
@@ -42,7 +42,7 @@ INSERT INTO ejercicio (nombre, descripcion, tipo, lesion, series, repeticiones, 
 ('Actividad física de ocio', 'Deporte recreativo o caminata libre', 'Cardio', NULL, NULL, NULL, 60, NULL, 'Ninguno'),
 ('Descanso total', 'Día completo enfocado en la reparación muscular', 'Movilidad', NULL, NULL, NULL, NULL, NULL, 'Ninguno'),
 ('Sentarse y levantarse', 'Fortalecimiento de piernas usando apoyo seguro', 'Fuerza', NULL, 2, 10, NULL, NULL, 'Silla estable'),
-('Flexiones en la pared', 'Empuje controlado con menor impacto gravitacional', 'Fuerza', 'Hombros', 2, 10, NULL, NULL, 'Pared'),
+('Flexiones en la pared', 'Empuje controlado con menor impacto gravitacional', 'Fuerza', 'Hombro', 2, 10, NULL, NULL, 'Pared'),
 ('Remo con banda elástica', 'Tracción horizontal suave para postura y espalda', 'Fuerza', NULL, 2, 12, NULL, NULL, 'Banda elástica suave'),
 ('Caminata ligera (Adulto mayor)', 'Mantener el movimiento sin sobrecarga cardiovascular', 'Cardio', NULL, NULL, NULL, 15, NULL, 'Ninguno'),
 ('Estiramientos libres', 'Elongación suave de los principales grupos musculares', 'Movilidad', NULL, NULL, NULL, 20, NULL, 'Ninguno'),
@@ -84,11 +84,20 @@ INSERT INTO deportistas (id_usuario, nombre, edad, sexo, altura, peso_kg, nivel_
 -- 4. LIMITACIONES
 -- ========================================================================
 INSERT INTO limitaciones (tipo, descripcion_limitacion, severidad_limitacion) VALUES 
-('Lesion', 'Hernia discal L4-L5', 'Alta'),
+('Lesion', 'Lumbar', 'Alta'),
 ('Medica', 'Asma inducida por el ejercicio', 'Moderada'),
-('Lesion', 'Esguince de tobillo crónico', 'Baja'),
+('Lesion', 'Tobillo', 'Baja'),
 ('Cronica', 'Hipertensión arterial controlada', 'Moderada'),
-('Lesion', 'Tendinitis rotuliana en rodilla derecha', 'Baja');
+('Lesion', 'Rodilla', 'Baja'),
+('Lesion', 'Hombro', 'Moderada'),
+('Lesion', 'Espalda', 'Moderada'),
+('Lesion', 'Muñecas', 'Baja'),
+('Lesion', 'Articulaciones', 'Moderada'),
+('Lesion', 'Equilibrio', 'Baja');
+
+INSERT INTO deportista_limitacion (id_usuario, id_limitacion) VALUES
+(1, 5), -- Deportista 1: Rodilla
+(2, 1); -- Deportista 2: Lumbar
 
 INSERT INTO plan_deportivo (entrenador_id, estado) 
 VALUES 

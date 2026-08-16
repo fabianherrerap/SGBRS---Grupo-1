@@ -6,6 +6,7 @@ import com.example.demo.repositories.PlanDeportivoRepository;
 import com.example.demo.entities.PlanDeportivo;
 import com.example.demo.dto.PlanDeportivoreqDTO;
 import com.example.demo.entities.Ejercicio;
+import com.example.demo.entities.Limitacion;
 import com.example.demo.entities.Valoracion;
 import com.example.demo.entities.Deportista;
 import com.example.demo.dto.RutinaDTO;
@@ -53,7 +54,9 @@ public class PlanDeportivoService {
         List <Valoracion> valoracionesRecientes = valoracionServ.obtenerUltimasValoraciones(deportistaId);
         
         // 4. RF: Filtrar de forma automática el catálogo de ejercicios según las restricciones del deportista
-        List<Ejercicio> ejerciciosFiltrados = ejercicioServ.obtenerEjerciciosPorLesion(infoDeportista.getLesion().getTipo());
+        Limitacion lesion = infoDeportista.getLesion();
+        String filtroLesion = lesion != null ? lesion.getDescripcion() : null;
+        List<Ejercicio> ejerciciosFiltrados = ejercicioServ.obtenerEjerciciosPorLesion(filtroLesion);
 
         // Construimos el DTO contenedor para enviarlo ordenado al Frontend
        // Creamos el DTO vacío usando el constructor sin parámetros
