@@ -88,6 +88,14 @@ const validarRutinas = (rutinasAValidar) => {
 };
 
 const continuarACreacion = () => {
+  if (catalogo.value.length === 0) {
+    mensajeValidacion.value = 'No hay ejercicios disponibles. Reinicia el backend para cargar el catálogo base.';
+    return;
+  }
+  if (!catalogo.value.some(esBajaIntensidad)) {
+    mensajeValidacion.value = 'Faltan ejercicios de movilidad o estiramiento para crear la rutina de intensidad baja.';
+    return;
+  }
   if (diasDescanso.value.length !== 2) {
     mensajeValidacion.value = 'Debes seleccionar exactamente dos días de descanso.';
     return;
