@@ -53,10 +53,15 @@ public class Valoracion{
     // Muchas valoraciones pueden ser escritas por un solo deportista
     @ManyToOne
     @JoinColumn(name = "id_usuario") 
+    @JsonIgnore
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private Deportista deportista; 
 
     // Muchas valoraciones pueden ir a una sola rutina
     @ManyToOne
     @JoinColumn(name = "id_rutina")
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private Rutina rutina;
 }

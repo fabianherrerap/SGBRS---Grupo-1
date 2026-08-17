@@ -1,5 +1,6 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -43,12 +44,11 @@ public class Usuario {
     private String correo;
 
     @Column(name = "contrasena", length = 255, nullable = false)
+    @JsonIgnore // no se envia la contraseña al frontend para que el entrenador no pueda verla
     private String contrasena;
 
     @Column(name = "estado", nullable = false)
     private boolean estado;
-
-
 
 
 }
