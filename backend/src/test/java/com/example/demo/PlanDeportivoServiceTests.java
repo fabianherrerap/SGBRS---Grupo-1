@@ -8,6 +8,7 @@ import com.example.demo.entities.Ejercicio;
 import com.example.demo.entities.Limitacion;
 import com.example.demo.entities.PlanDeportivo;
 import com.example.demo.entities.Rutina;
+import com.example.demo.entities.Valoracion;
 import com.example.demo.repositories.PlanDeportivoRepository;
 import com.example.demo.services.DeportistaService;
 import com.example.demo.services.EjercicioService;
@@ -17,12 +18,12 @@ import com.example.demo.services.ValoracionService;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -52,7 +53,7 @@ class PlanDeportivoServiceTests {
         PlanDeportivoPreparacionDTO resultado = dependencias.service.obtenerDatosFichaDeportista(1L);
 
         verify(dependencias.ejercicioService).obtenerEjerciciosPorLesion("Rodilla");
-        assertSame(ejercicios, resultado.getEjerciciosFiltrados());
+        assertEquals(1, resultado.getEjerciciosFiltrados().size());
     }
 
     @Test
@@ -65,7 +66,40 @@ class PlanDeportivoServiceTests {
         PlanDeportivoPreparacionDTO resultado = dependencias.service.obtenerDatosFichaDeportista(1L);
 
         verify(dependencias.ejercicioService).obtenerEjerciciosPorLesion(null);
-        assertSame(ejercicios, resultado.getEjerciciosFiltrados());
+        assertEquals(1, resultado.getEjerciciosFiltrados().size());
+    }
+
+    @Test
+    void conservaHistorialYLasSieteValoracionesEnElOrdenRecibido() {
+        Dependencias dependencias = new Dependencias();
+        Deportista deportista = mock(Deportista.class);
+        when(dependencias.deportistaService.obtenerPerfilConLimitaciones(1L)).thenReturn(deportista);
+
+        PlanDeportivo plan = new PlanDeportivo();
+        plan.setId(41L);
+        plan.setEntrenadorId(9L);
+        plan.setEstado("ACTIVO");
+        when(dependencias.planRepository.findByDeportistas_IdUsuario(1L)).thenReturn(List.of(plan));
+
+        List<Valoracion> valoraciones = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            Valoracion valoracion = new Valoracion();
+            valoracion.setIdValoracion((long) (i + 1));
+            valoracion.setPuntuacion(5 - (i % 5));
+            valoracion.setComentario("Valoración " + (i + 1));
+            valoracion.setFecha(LocalDate.of(2026, 8, 17).minusDays(i));
+            valoraciones.add(valoracion);
+        }
+        when(dependencias.valoracionService.obtenerUltimasValoraciones(1L)).thenReturn(valoraciones);
+        when(dependencias.ejercicioService.obtenerEjerciciosPorLesion(null)).thenReturn(List.of());
+
+        PlanDeportivoPreparacionDTO resultado = dependencias.service.obtenerDatosFichaDeportista(1L);
+
+        assertEquals(1, resultado.getHistorialPlanes().size());
+        assertEquals(41L, resultado.getHistorialPlanes().get(0).getId());
+        assertEquals(7, resultado.getValoracionesRecientes().size());
+        assertEquals("2026-08-17", resultado.getValoracionesRecientes().get(0).getFecha());
+        assertEquals("2026-08-11", resultado.getValoracionesRecientes().get(6).getFecha());
     }
 
     @Test
@@ -265,7 +299,7 @@ class PlanDeportivoServiceTests {
         );
 
         private void preparar(Deportista deportista, List<Ejercicio> ejercicios, String filtro) {
-            when(deportistaService.sobtenerPerfilPorId(1L)).thenReturn(deportista);
+            when(deportistaService.obtenerPerfilConLimitaciones(1L)).thenReturn(deportista);
             when(planRepository.findByDeportistas_IdUsuario(1L)).thenReturn(List.of());
             when(valoracionService.obtenerUltimasValoraciones(1L)).thenReturn(List.of());
             when(ejercicioService.obtenerEjerciciosPorLesion(filtro)).thenReturn(ejercicios);

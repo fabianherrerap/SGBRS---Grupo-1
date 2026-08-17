@@ -1,10 +1,12 @@
 package com.example.demo.services;
 
+import com.example.demo.dto.LimitacionPreparacionDTO;
 import org.springframework.stereotype.Service;
 import com.example.demo.entities.Limitacion;
 import com.example.demo.repositories.LimitacionRepository;
 import com.example.demo.id.idLimitacion;
 import java.util.Set;
+import java.util.List;
 
 @Service
 public class LimitacionService {
@@ -21,6 +23,18 @@ public class LimitacionService {
 
     public Set<Limitacion> obtenerLimitacionesPorTipoYDeportista(Long deportistaId, String tipo) {
         return limitacionRepo.findLimitacionesByDeportistaIdAndTipo(deportistaId, tipo);
+    }
+
+    /**
+     * Obtiene el catalogo de limitaciones
+     * @return DTO (@see LimitacionPreparacionDTO)
+     */
+    public List<LimitacionPreparacionDTO> listarCatalogo() {
+        return limitacionRepo.findAll().stream()
+            .map(limitacion -> new LimitacionPreparacionDTO(
+                limitacion.getIdLimitacion(), limitacion.getTipo(),
+                limitacion.getDescripcion(), limitacion.getSeveridad()))
+            .toList();
     }
 
 
