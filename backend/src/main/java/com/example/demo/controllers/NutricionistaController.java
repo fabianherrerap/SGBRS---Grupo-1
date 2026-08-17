@@ -1,5 +1,6 @@
 package com.example.demo.controllers;
 
+import com.example.demo.dto.DeportistaMonitoreadoResponseDTO;
 import com.example.demo.entities.Nutricionista;
 import com.example.demo.services.NutricionistaService;
 import lombok.RequiredArgsConstructor;
@@ -29,4 +30,31 @@ public class NutricionistaController {
         }
         return ResponseEntity.notFound().build();
     }
+
+
+
+    @GetMapping("/{idNutricionista}/deportistas")
+    public ResponseEntity<List<DeportistaMonitoreadoResponseDTO>>
+    obtenerDeportistasMonitoreados(
+            @PathVariable Long idNutricionista
+    ) {
+        return ResponseEntity.ok(
+                nutriService.obtenerDeportistasMonitoreados(
+                        idNutricionista
+                )
+        );
+    }
+
+    @PostMapping("/asignar-automaticamente/{idDeportista}")
+    public ResponseEntity<DeportistaMonitoreadoResponseDTO>
+    asignarNutricionistaAutomaticamente(
+            @PathVariable Long idDeportista
+    ) {
+        return ResponseEntity.ok(
+                nutriService.asignarNutricionistaAutomaticamente(
+                        idDeportista
+                )
+        );
+    }
+
 }

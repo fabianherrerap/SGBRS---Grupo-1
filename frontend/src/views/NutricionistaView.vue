@@ -1,0 +1,420 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import api from '../services/api'
+import { useAuthStore } from '../stores/auth'
+import CrearPlantillaForm from '../components/CrearPlantillaForm.vue'
+
+const router = useRouter()
+const authStore = useAuthStore()
+
+// Temporal: después obtendremos este ID desde el usuario autenticado.
+const idNutricionista = authStore.idUsuario
+
+const deportistas = ref([])
+const plantillas = ref([])
+const busqueda = ref('')
+
+const idDeportistaSeleccionado = ref('')
+const idPlantillaSeleccionada = ref('')
+const fechaInicio = ref('')
+const fechaFin = ref('')
+
+const cargandoDeportistas = ref(false)
+const cargandoPlantillas = ref(false)
+const asignando = ref(false)
+
+const mensajeExito = ref('')
+const mensajeError = ref('')
+
+const plantillaSeleccionada = computed(() =>
+  plantillas.value.find(
+    plantilla =>
+      plantilla.idMinuta === Number(idPlantillaSeleccionada.value)
+  )
+)
+
+const cargarDeportistas = async () => {
+  cargandoDeportistas.value = true
+  mensajeError.value = ''
+
+  try {
+    const respuesta = await api.get(
+      `/api/nutricionistas/${idNutricionista}/deportistas`
+    )
+
+    deportistas.value = respuesta.data
+  } catch (error) {
+    console.error(error)
+    mensajeError.value = 'No se pudieron cargar los deportistas.'
+  } finally {
+    cargandoDeportistas.value = false
+  }
+}
+
+const buscarPlantillas = async () => {
+  cargandoPlantillas.value = true
+  mensajeError.value = ''
+
+  try {
+    const respuesta = await api.get(
+      `/api/minutas/plantillas/nutricionista/${idNutricionista}`,
+      {
+        params: {
+          nombre: busqueda.value
+        }
+      }
+    )
+
+    plantillas.value = respuesta.data
+  } catch (error) {
+    console.error(error)
+    mensajeError.value = 'No se pudieron cargar las plantillas.'
+  } finally {
+    cargandoPlantillas.value = false
+  }
+}
+
+const asignarPlantilla = async () => {
+  mensajeExito.value = ''
+  mensajeError.value = ''
+
+  if (
+    !idDeportistaSeleccionado.value ||
+    !idPlantillaSeleccionada.value ||
+    !fechaInicio.value ||
+    !fechaFin.value
+  ) {
+    mensajeError.value = 'Debes completar todos los datos.'
+    return
+  }
+
+  if (fechaFin.value < fechaInicio.value) {
+    mensajeError.value =
+      'La fecha de término no puede ser anterior a la fecha de inicio.'
+    return
+  }
+
+  asignando.value = true
+
+  try {
+    await api.post(
+      `/api/minutas/plantillas/${idPlantillaSeleccionada.value}/asignar`,
+      {
+        idDeportista: Number(idDeportistaSeleccionado.value),
+        fechaInicio: fechaInicio.value,
+        fechaFin: fechaFin.value
+      }
+    )
+
+    mensajeExito.value = 'Minuta asignada correctamente.'
+
+    idDeportistaSeleccionado.value = ''
+    idPlantillaSeleccionada.value = ''
+    fechaInicio.value = ''
+    fechaFin.value = ''
+  } catch (error) {
+    console.error(error)
+    mensajeError.value = 'No se pudo asignar la minuta.'
+  } finally {
+    asignando.value = false
+  }
+}
+
+const cerrarSesion = () => {
+  authStore.logout()
+  router.push('/login')
+}
+
+onMounted(() => {
+  if (!authStore.idUsuario) {
+    router.push('/login')
+    return
+  }
+
+  cargarDeportistas()
+  buscarPlantillas()
+})
+</script>
+
+<template>
+  <div class="min-vh-100 bg-light">
+    <nav class="navbar navbar-dark bg-success shadow-sm">
+      <div class="container">
+        <span class="navbar-brand fw-bold">
+          <i class="bi bi-heart-pulse-fill me-2"></i>
+          Panel del nutricionista
+        </span>
+
+        <button
+          class="btn btn-outline-light"
+          type="button"
+          @click="cerrarSesion"
+        >
+          <i class="bi bi-box-arrow-right me-1"></i>
+          Cerrar sesión
+        </button>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <div
+        v-if="mensajeExito"
+        class="alert alert-success alert-dismissible"
+      >
+        {{ mensajeExito }}
+        <button
+          class="btn-close"
+          type="button"
+          @click="mensajeExito = ''"
+        ></button>
+      </div>
+
+      <div
+        v-if="mensajeError"
+        class="alert alert-danger alert-dismissible"
+      >
+        {{ mensajeError }}
+        <button
+          class="btn-close"
+          type="button"
+          @click="mensajeError = ''"
+        ></button>
+      </div>
+
+      <CrearPlantillaForm
+        :id-nutricionista="idNutricionista"
+        @creada="buscarPlantillas"
+      />
+
+      <div class="row g-4">
+        <!-- Deportistas monitoreados -->
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+              <h5 class="mb-0">
+                <i class="bi bi-people-fill text-success me-2"></i>
+                Deportistas monitoreados
+              </h5>
+            </div>
+
+            <div class="card-body">
+              <div
+                v-if="cargandoDeportistas"
+                class="text-center py-5"
+              >
+                <div class="spinner-border text-success"></div>
+              </div>
+
+              <div
+                v-else-if="deportistas.length === 0"
+                class="text-center text-secondary py-5"
+              >
+                No tienes deportistas asignados.
+              </div>
+
+              <div v-else class="list-group">
+                <label
+                  v-for="deportista in deportistas"
+                  :key="deportista.idUsuario"
+                  class="list-group-item list-group-item-action"
+                >
+                  <div class="d-flex align-items-start gap-3">
+                    <input
+                      v-model="idDeportistaSeleccionado"
+                      class="form-check-input mt-2"
+                      type="radio"
+                      name="deportista"
+                      :value="deportista.idUsuario"
+                    />
+
+                    <div>
+                      <div class="fw-semibold">
+                        {{ deportista.nombreUsuario }}
+                        {{ deportista.apellidoUsuario }}
+                      </div>
+
+                      <small class="text-secondary">
+                        Nivel: {{ deportista.nivelFisico }}
+                        · Edad: {{ deportista.edad }}
+                      </small>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plantillas -->
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+              <h5 class="mb-0">
+                <i class="bi bi-journal-medical text-success me-2"></i>
+                Plantillas de minutas
+              </h5>
+            </div>
+
+            <div class="card-body">
+              <form
+                class="input-group mb-3"
+                @submit.prevent="buscarPlantillas"
+              >
+                <input
+                  v-model="busqueda"
+                  class="form-control"
+                  type="search"
+                  placeholder="Buscar plantilla por nombre"
+                />
+
+                <button class="btn btn-success" type="submit">
+                  <i class="bi bi-search"></i>
+                  Buscar
+                </button>
+              </form>
+
+              <div
+                v-if="cargandoPlantillas"
+                class="text-center py-5"
+              >
+                <div class="spinner-border text-success"></div>
+              </div>
+
+              <div
+                v-else-if="plantillas.length === 0"
+                class="text-center text-secondary py-5"
+              >
+                No se encontraron plantillas.
+              </div>
+
+              <div v-else class="row g-3">
+                <div
+                  v-for="plantilla in plantillas"
+                  :key="plantilla.idMinuta"
+                  class="col-md-6"
+                >
+                  <label
+                    class="card h-100 plantilla-card"
+                    :class="{
+                      seleccionada:
+                        Number(idPlantillaSeleccionada) ===
+                        plantilla.idMinuta
+                    }"
+                  >
+                    <div class="card-body">
+                      <div class="d-flex gap-2">
+                        <input
+                          v-model="idPlantillaSeleccionada"
+                          class="form-check-input mt-1"
+                          type="radio"
+                          name="plantilla"
+                          :value="plantilla.idMinuta"
+                        />
+
+                        <div>
+                          <h6 class="mb-1">
+                            {{ plantilla.nombre }}
+                          </h6>
+
+                          <small class="text-secondary">
+                            {{ plantilla.dias?.length || 0 }}
+                            día(s) alimenticio(s)
+                          </small>
+                        </div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Asignación -->
+        <div class="col-12">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+              <h5 class="mb-0">
+                <i class="bi bi-calendar-check text-success me-2"></i>
+                Asignar plantilla
+              </h5>
+            </div>
+
+            <div class="card-body">
+              <div
+                v-if="plantillaSeleccionada"
+                class="alert alert-light border"
+              >
+                Plantilla seleccionada:
+                <strong>{{ plantillaSeleccionada.nombre }}</strong>
+              </div>
+
+              <form
+                class="row g-3 align-items-end"
+                @submit.prevent="asignarPlantilla"
+              >
+                <div class="col-md-4">
+                  <label class="form-label">Fecha de inicio</label>
+                  <input
+                    v-model="fechaInicio"
+                    class="form-control"
+                    type="date"
+                  />
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Fecha de término</label>
+                  <input
+                    v-model="fechaFin"
+                    class="form-control"
+                    type="date"
+                  />
+                </div>
+
+                <div class="col-md-4">
+                  <button
+                    class="btn btn-success w-100"
+                    type="submit"
+                    :disabled="asignando"
+                  >
+                    <span
+                      v-if="asignando"
+                      class="spinner-border spinner-border-sm me-2"
+                    ></span>
+
+                    <i
+                      v-else
+                      class="bi bi-check-circle me-2"
+                    ></i>
+
+                    Asignar minuta
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.plantilla-card {
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.plantilla-card:hover {
+  transform: translateY(-2px);
+  border-color: #198754;
+}
+
+.plantilla-card.seleccionada {
+  border: 2px solid #198754;
+  background-color: #f0fff6;
+}
+</style>

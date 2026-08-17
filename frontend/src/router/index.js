@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import PreferenciaAlimentariaView from '../views/PreferenciaAlimentariaView.vue'
+import NutricionistaView from '../views/NutricionistaView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -9,6 +10,21 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: HomeView
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: LoginView
+    },
+    {
+      path: '/signup',
+      name: 'signup',
+      component: RegistroView
+    },
+    {
+      path: '/nutricionista',
+      name: 'nutricionista',
+      component: NutricionistaView
     }
     ,
     {

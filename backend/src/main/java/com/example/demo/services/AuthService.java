@@ -27,10 +27,21 @@ public class AuthService {
             throw new RuntimeException("Contraseña incorrecta");
         }
 
+        String rolReal = usuario.getClass().getSimpleName().toLowerCase();
+
+        if (!rolReal.equals(request.getRol())) {
+            throw new RuntimeException("El rol seleccionado no coincide con tu cuenta");
+        }
+
         // Si el correo y contraseña existen, le pide a JwtService que cree el token JWT de acceso. Luego retorna el token generado
         // en LoginResponseDTO.
         String tokenReal = jwtService.generarToken(usuario.getCorreo());
-        return new LoginResponseDTO(tokenReal);
+        //tambien esto fabian, solo agregue el atributo
+        return new LoginResponseDTO(
+                tokenReal,
+                rolReal,
+                usuario.getIdUsuario()
+        );
     }
 
 
