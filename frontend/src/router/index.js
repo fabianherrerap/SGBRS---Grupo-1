@@ -6,6 +6,13 @@ import RegistroView from '../views/RegistroView.vue'
 import PreferenciaAlimentariaView from '../views/PreferenciaAlimentariaView.vue'
 import NutricionistaView from '../views/NutricionistaView.vue'
 import MinutaDeportistaView from '../views/MinutaDeportistaView.vue'
+import FormularioDeportistaView from '@/views/FormularioDeportistaView.vue'
+import DeportistaHomeView from '@/views/DeportistaHomeView.vue'
+
+// CORRECCIÓN DE INTEGRACIÓN:
+// LoginView y RegistroView habían quedado importados dos veces después de actualizar
+// la rama con main. Se eliminaron los imports duplicados porque provocaban
+// redeclaración de identificadores y podían impedir que Vue renderizara la aplicación.
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -15,10 +22,19 @@ const router = createRouter({
       name: 'home',
       component: HomeView
     },
+
+    // CORRECCIÓN DE INTEGRACIÓN:
+    // /crear-plan/:id debe mantenerse como una ruta independiente.
+    // En una resolución anterior de conflictos había quedado dentro del mismo
+    // objeto que /login, haciendo que las propiedades de /login sobrescribieran
+    // path, name y component de la ruta de creación de plan.
     {
       path: '/crear-plan/:id',
       name: 'crear-plan',
-      component: CrearPlanView,
+      component: CrearPlanView
+    },
+
+    {
       path: '/login',
       name: 'login',
       component: LoginView
@@ -37,6 +53,16 @@ const router = createRouter({
       path: '/deportista/minuta',
       name: 'minuta-deportista',
       component: MinutaDeportistaView
+    },
+    {
+      path: '/datos-fisicos',
+      name: 'datos-fisicos',
+      component: FormularioDeportistaView
+    },
+    {
+      path: '/deportista',
+      name: 'deportista',
+      component: DeportistaHomeView
     }
     ,
     {
@@ -44,7 +70,6 @@ const router = createRouter({
       name: 'preferencia-alimentaria',
       component: PreferenciaAlimentariaView
     }
-
   ]
 })
 

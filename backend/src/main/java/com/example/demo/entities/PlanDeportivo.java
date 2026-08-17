@@ -29,7 +29,7 @@ public class PlanDeportivo {
     @JsonIgnore
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
-    private Set<Deportista> deportistas = new HashSet<>(); 
+    private Set<Deportista> deportistas = new HashSet<>();
 
     @Column(name = "entrenador_id")
     private Long EntrenadorId;
@@ -37,10 +37,4 @@ public class PlanDeportivo {
     @Column(name = "estado")
     private String estado;
 
-    //get deportistas
-    public Set<Deportista> getDeportistas() {
-        return deportistas;
-    }
-
-    
 }
