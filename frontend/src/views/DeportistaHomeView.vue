@@ -1,12 +1,24 @@
 <script setup>
-import { ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import api from '../services/api';
 
 const router = useRouter();
 const authStore = useAuthStore();
 
 const racha = ref(0);
+const catalogoLimitaciones = ref([]);
+const limitacionSeleccionada = ref(null); // solo una limitación a la vez
+const cargandoLimitaciones = ref(false);
+const mensajeLimitaciones = ref('');
+const errorLimitaciones = ref('');
+const valoracion = reactive({ rutinaId: null, puntuacion: 5, comentario: '' });
+const rutinasRecientes = ref([]);
+const cargandoRutinas = ref(false);
+const mensajeValoracion = ref('');
+const errorValoracion = ref('');
+const guardandoValoracion = ref(false);
 
 const secciones = [
   { id: 'perfil', label: 'Perfil', icon: 'bi-person-fill', ruta: '/deportista/perfil' },
@@ -24,6 +36,81 @@ const cerrarSesion = () => {
   authStore.logout();
   router.push('/login');
 };
+
+const mensajeError = (error, alternativa) => error.response?.data?.error || alternativa;
+
+const cargarLimitaciones = async () => {
+  cargandoLimitaciones.value = true;
+  errorLimitaciones.value = '';
+  try {
+    const [catalogo, propias] = await Promise.all([
+      api.get('/api/limitaciones'),
+      api.get('/api/deportistas/me/limitaciones'),
+    ]);
+    catalogoLimitaciones.value = catalogo.data;
+    limitacionSeleccionada.value = propias.data[0]?.idLimitacion ?? null;
+  } catch (error) {
+    errorLimitaciones.value = mensajeError(error, 'No fue posible cargar las limitaciones.');
+  } finally {
+    cargandoLimitaciones.value = false;
+  }
+};
+
+const guardarLimitaciones = async () => {
+  cargandoLimitaciones.value = true;
+  mensajeLimitaciones.value = '';
+  errorLimitaciones.value = '';
+  // verifica que se haya seleccionado una limitación
+  try {
+    if (!limitacionSeleccionada.value) { 
+      throw new Error('Debes seleccionar una limitación.');
+    }
+    await api.post(`/api/deportistas/me/limitaciones/${limitacionSeleccionada.value}`);
+    mensajeLimitaciones.value = 'Limitaciones guardadas correctamente.';
+  } catch (error) {
+    errorLimitaciones.value = error.response
+      ? mensajeError(error, 'No fue posible guardar las limitaciones.')
+      : error.message;
+  } finally {
+    cargandoLimitaciones.value = false;
+  }
+};
+
+const guardarValoracion = async () => {
+  guardandoValoracion.value = true;
+  mensajeValoracion.value = '';
+  errorValoracion.value = '';
+  try {
+    await api.post('/api/valoraciones', {
+      rutinaId: Number(valoracion.rutinaId),
+      puntuacion: Number(valoracion.puntuacion),
+      comentario: valoracion.comentario,
+    });
+    valoracion.rutinaId = null;
+    valoracion.puntuacion = 5;
+    valoracion.comentario = '';
+    mensajeValoracion.value = 'Valoración guardada correctamente.';
+  } catch (error) {
+    errorValoracion.value = mensajeError(error, 'No fue posible guardar la valoración.');
+  } finally {
+    guardandoValoracion.value = false;
+  }
+};
+
+const cargarRutinasRecientes = async () => {
+  cargandoRutinas.value = true;
+  errorValoracion.value = '';
+  try {
+    const response = await api.get('/api/deportistas/me/rutinas-recientes');
+    rutinasRecientes.value = response.data;
+  } catch (error) {
+    errorValoracion.value = mensajeError(error, 'No fue posible cargar las rutinas disponibles.');
+  } finally {
+    cargandoRutinas.value = false;
+  }
+};
+
+onMounted(() => Promise.all([cargarLimitaciones(), cargarRutinasRecientes()]));
 </script>
 
 <template>
@@ -140,6 +227,70 @@ const cerrarSesion = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="col-lg-6">
+          <section class="card custom-card h-100">
+            <div class="card-header card-header-custom py-3">
+              <h3 class="h5 mb-0 fw-bold">Mis limitaciones</h3>
+            </div>
+            <div class="card-body p-4">
+              <div v-if="errorLimitaciones" class="alert alert-danger">{{ errorLimitaciones }}</div>
+              <div v-if="mensajeLimitaciones" class="alert alert-success">{{ mensajeLimitaciones }}</div>
+              <p v-if="cargandoLimitaciones && !catalogoLimitaciones.length" class="text-muted">Cargando catálogo…</p>
+              <div v-else class="vstack gap-2 mb-3">
+                <label v-for="limitacion in catalogoLimitaciones" :key="limitacion.idLimitacion"
+                  class="form-check border rounded p-3 ps-5">
+                  <input v-model="limitacionSeleccionada" class="form-check-input" type="radio"
+                    name="limitacion" :value="limitacion.idLimitacion">
+                  <span class="fw-semibold">{{ limitacion.descripcion }}</span>
+                  <small class="d-block text-muted">{{ limitacion.tipo }} · {{ limitacion.severidad || 'Sin severidad' }}</small>
+                </label>
+              </div>
+              <button class="btn btn-primary" type="button" :disabled="cargandoLimitaciones"
+                @click="guardarLimitaciones">Guardar limitaciones</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-lg-6">
+          <section class="card custom-card h-100">
+            <div class="card-header card-header-custom py-3">
+              <h3 class="h5 mb-0 fw-bold">Valorar rutina</h3>
+            </div>
+            <form class="card-body p-4" @submit.prevent="guardarValoracion">
+              <div v-if="errorValoracion" class="alert alert-danger">{{ errorValoracion }}</div>
+              <div v-if="mensajeValoracion" class="alert alert-success">{{ mensajeValoracion }}</div>
+              <p v-if="cargandoRutinas" class="text-muted">Cargando rutinas…</p>
+              <div v-else-if="!rutinasRecientes.length" class="alert alert-info">
+                Todavía no tienes rutinas disponibles para valorar.
+              </div>
+              <div v-else class="mb-3">
+                <label for="rutinaId" class="form-label">Rutina</label>
+                <select id="rutinaId" v-model.number="valoracion.rutinaId" class="form-select" required>
+                  <option :value="null" disabled>Selecciona una rutina</option>
+                  <option v-for="rutina in rutinasRecientes" :key="rutina.idRutina" :value="rutina.idRutina">
+                    {{ rutina.dia || 'Sin día' }} - {{ rutina.tipo || 'Sin tipo' }}
+                  </option>
+                </select>
+              </div>
+              <div v-if="rutinasRecientes.length" class="mb-3">
+                <label for="puntuacion" class="form-label">Puntuación</label>
+                <select id="puntuacion" v-model.number="valoracion.puntuacion" class="form-select" required>
+                  <option v-for="numero in 5" :key="numero" :value="numero">{{ numero }}</option>
+                </select>
+              </div>
+              <div v-if="rutinasRecientes.length" class="mb-3">
+                <label for="comentario" class="form-label">Comentario</label>
+                <textarea id="comentario" v-model.trim="valoracion.comentario" class="form-control"
+                  rows="3" required></textarea>
+              </div>
+              <button v-if="rutinasRecientes.length" class="btn btn-primary" type="submit"
+                :disabled="guardandoValoracion">
+                Guardar valoración
+              </button>
+            </form>
+          </section>
         </div>
 
       </div>
