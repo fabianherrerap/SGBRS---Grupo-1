@@ -12,7 +12,6 @@ import com.example.demo.repositories.PreferenciaAlimentariaRepository;
 import com.example.demo.repositories.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -76,73 +75,76 @@ public class PreferenciaAlimentariaService {
     }
 
     //Registrar una preferencia Alimentaria.
-    //Recibe ID deportista y un DTOPreferenciaAlimentaria.
+    //Recibe correo deportista y un DTOPreferenciaAlimentaria.
     //Busca si el deportista existe.
     //Comprueba datos que ingresan.
     //Genera nuevo numero de preferencia.
     //Registra en la BD.
-    public PreferenciaAlimentaria registrarPreferenciaAlimentaria(String correo, PreferenciaAlimentariaDTO datos) {
+    public PreferenciaAlimentaria registrarPreferenciaAlimentaria(
+            //Datos de entrada, correo del usuario que viene del controller, DTO datos
+            String correo,
+            PreferenciaAlimentariaDTO datos) {
 
-        //Busca id usuario(deportista) por el correo del usuario.
-        Usuario usuario = usuarioRepository.findByCorreo(correo).orElseThrow(() ->
-                new RuntimeException("Usuario no encontrado"));
+        //Obtiene el usuario del repositorio desde su correo.
+        Usuario usuario = usuarioRepository.findByCorreo(correo)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        //Obtiene el id del usuario = id deportista.
+        //Crea el id del deportista desde la clase deportista.
         Long idDeportista = usuario.getIdUsuario();
 
-        //Obtiene el deportista por el Id del repositorio.
-        //O envia mensaje si no se encuentra en la base de datos.
+        //Busca al deportista en la base de datos.
         Deportista deportista =
                 deportistaRepository.findById(idDeportista)
                         .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Deportista no encontrado"
-                                )
-                        );
+                                new RuntimeException("Deportista no encontrado"));
 
-        //Verifica datos entrantes.
+        // Validaciones de datos.
+        if (datos.getAlimento() == null) {
+            throw new IllegalArgumentException("Debe ingresar un alimento.");
+        }
         if (datos.getAlimento().length() > 10) {
             throw new IllegalArgumentException(
-                    "Excede caracteres alimento..."
+                    "El alimento no puede superar los 10 caracteres."
             );
         }
-        if (datos.getDescripcion().length() > 50) {
+        if (datos.getDescripcion() != null &&
+                datos.getDescripcion().length() > 50) {
+
             throw new IllegalArgumentException(
-                    "Excede maximo descripcion..."
+                    "La descripción no puede superar los 50 caracteres."
             );
         }
 
-        //Crea el nuevo numero de preferencia.
-        Integer nuevoNumero = obtenerSiguienteNroPreferencia(idDeportista);
+        //Obtiene el siguiente numero de registro para una preferencia alimentaria asociada a ese deportista.
+        Integer nuevoNumero =
+                obtenerSiguienteNroPreferencia(idDeportista);
 
-        //Crea el nuevo id de PreferenciaAlimentaria.
-        idPreferenciaAlimentaria id = new idPreferenciaAlimentaria();
-        //Setea los valores del id;
+        //Crea el nuevo id de preferencia alimentaria.
+        idPreferenciaAlimentaria id =
+                new idPreferenciaAlimentaria();
+
+        //Setea los valores para el nuevo id, id del deportista y el nuevo numero de preferencia.
         id.setIdUsuario(idDeportista);
         id.setNroPreferencia(nuevoNumero);
 
-        //Crea la nueva Preferencia.
-        PreferenciaAlimentaria preferenciaAlimentaria = new PreferenciaAlimentaria();
-        //Setea el deportista y la PK compuesta en el registro.
+        //Crea la preferencia alimentaria.
+        PreferenciaAlimentaria preferenciaAlimentaria =
+                new PreferenciaAlimentaria();
+
+        //Setea valores como el deportista asociado y el id compuesto.
         preferenciaAlimentaria.setDeportista(deportista);
         preferenciaAlimentaria.setId(id);
 
-        //Setea los valores del registro según DTO.
+        //Setea los valores recibidos del DTO.
         preferenciaAlimentaria.setAlimento(datos.getAlimento());
         preferenciaAlimentaria.setDescripcion(datos.getDescripcion());
         preferenciaAlimentaria.setPreferencia(datos.getPreferencia());
 
-        //Indica que la meta se debe almacenar en la base de datos por parte del repository.
-        return preferenciaAlimentariaRepository.save(preferenciaAlimentaria);
+        //Almacena en la base de datos la preferencia.
+        PreferenciaAlimentaria guardada =
+                preferenciaAlimentariaRepository.save(preferenciaAlimentaria);
 
-    }
-
-    //Obtiene todos las preferencias por deportista.
-    //Recibe ID deportista.
-    public List<PreferenciaAlimentaria> obtenerPreferencias(Long idDeportista){
-
-        return preferenciaAlimentariaRepository.findByDeportistaIdUsuario(idDeportista);
-
+        return guardada;
     }
 
 

@@ -66,7 +66,7 @@ const handleRegister = async () => {
     await api.post('/api/preferencias-alimentarias', {
       alimento: alimento.value,
       preferencia: preferencia.value,
-      comentario: comentario.value
+      descripcion: comentario.value
     });
 
     successMsg.value =
