@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+
 @RestController
 @RequestMapping("/api/preferencias-alimentarias")
 @CrossOrigin(origins = "http://localhost:5173")
@@ -25,16 +26,28 @@ public class PreferenciaAlimentariaController {
 
     }
 
+
     @PostMapping
     public ResponseEntity<PreferenciaAlimentaria> registrar(
             @AuthenticationPrincipal UserDetails usuario,
             @RequestBody PreferenciaAlimentariaDTO dto
-            ){
+    ) {
 
-        PreferenciaAlimentaria preferencia = preferenciaAlimentariaService.registrarPreferenciaAlimentaria(usuario.getUsername(), dto);
+        System.out.println("========== CONTROLLER ==========");
+        System.out.println("Usuario: " + usuario.getUsername());
+        System.out.println("Alimento: " + dto.getAlimento());
+        System.out.println("Preferencia: " + dto.getPreferencia());
+        System.out.println("Descripcion: " + dto.getDescripcion());
+
+        PreferenciaAlimentaria preferencia =
+                preferenciaAlimentariaService.registrarPreferenciaAlimentaria(
+                        usuario.getUsername(),
+                        dto
+                );
+
+        System.out.println("========== REGISTRO EXITOSO ==========");
 
         return ResponseEntity.ok(preferencia);
-
     }
 
 
