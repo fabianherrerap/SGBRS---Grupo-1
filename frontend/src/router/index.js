@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+//import { useAuthStore } from '../stores/auth'
 import HomeView from '../views/HomeView.vue'
 import CrearPlanView from '../views/CrearPlanView.vue'
 import LoginView from '../views/LoginView.vue'
@@ -8,6 +9,7 @@ import NutricionistaView from '../views/NutricionistaView.vue'
 import MinutaDeportistaView from '../views/MinutaDeportistaView.vue'
 import FormularioDeportistaView from '@/views/FormularioDeportistaView.vue'
 import DeportistaHomeView from '@/views/DeportistaHomeView.vue'
+import AdminView from '../views/AdminView.vue'
 import EntrenadorView from '@/views/EntrenadorView.vue'
 import PlanDeportistaView from '@/views/PlanDeportistaView.vue'
 import PerfilView from '@/views/PerfilView.vue'
@@ -83,6 +85,16 @@ const router = createRouter({
       path: '/deportista/preferencia-alimentaria',
       name: 'preferencia-alimentaria',
       component: PreferenciaAlimentariaView
+    },
+
+    {
+      path: '/admin',
+      name: 'admin',
+      component: AdminView,
+      meta: {
+        requiresAuth: true,
+        requiresAdmin: true
+      }
     }
     ,
     {
@@ -99,5 +111,22 @@ const router = createRouter({
 
   ]
 })
+
+/*
+router.beforeEach((to) => {
+  const authStore = useAuthStore()
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return '/login'
+  }
+
+  if (
+    to.meta.requiresAdmin &&
+    String(authStore.rol).toUpperCase() !== 'ADMIN'
+  ) {
+    return '/'
+  }
+})
+*/
 
 export default router
