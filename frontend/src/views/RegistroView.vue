@@ -74,8 +74,8 @@ const handleRegister = async () => {
       rol: selectedRole.value
     });
 
-    const { token } = loginResponse.data;
-    authStore.login(token);
+    const { token, idUsuario, rol } = loginResponse.data;
+    authStore.login(token, idUsuario, rol);
 
     setTimeout(() => {
       router.push(rutasPorRol[selectedRole.value] || '/');

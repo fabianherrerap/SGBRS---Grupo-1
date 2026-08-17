@@ -21,6 +21,7 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepo; // Inyeccion de dependencia por tipo constructor.
     private final PasswordEncoder passwordEncoder;
     private final NutricionistaService nutricionistaService;
+    private final EntrenadorService entrenadorService;
 
     @Transactional(readOnly = true) // Optimiza consultas de lectura al decirle a Hibernate y a la BD que solo es readOnly y que no va a modificar nada.
     public List<Usuario> encontrarTodosUsuarios(){
@@ -56,6 +57,9 @@ public class UsuarioService {
         //aqui se cambio para asignar el nutri o etrenador al registrar un deportista
         if (usuarioGuardado instanceof Deportista deportistaGuardado) {
             nutricionistaService.asignarNutricionistaAutomaticamente(
+                    deportistaGuardado.getIdUsuario()
+            );
+            entrenadorService.asignarEntrenadorAutomaticamente(
                     deportistaGuardado.getIdUsuario()
             );
         }

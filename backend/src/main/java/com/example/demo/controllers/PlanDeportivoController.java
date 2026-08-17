@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import com.example.demo.services.PlanDeportivoService;
 import com.example.demo.dto.PlanDeportivoreqDTO;
 import com.example.demo.dto.PlanDeportivoPreparacionDTO;
+import com.example.demo.dto.PlanDeportistaResponseDTO;
 import java.util.Map;
 
 @CrossOrigin(origins = "*") // Permite el acceso desde cualquier origen
@@ -41,5 +42,14 @@ public class PlanDeportivoController{
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
             "mensaje", "Planes semanales creados y asignados correctamente"
         ));
+    }
+
+    @GetMapping("/deportista/{deportistaId}/vigente")
+    public ResponseEntity<PlanDeportistaResponseDTO> obtenerPlanVigenteDeportista(
+        @PathVariable Long deportistaId
+    ) {
+        return ResponseEntity.of(
+            planDeportivoserv.obtenerPlanVigenteDeportista(deportistaId)
+        );
     }
 }

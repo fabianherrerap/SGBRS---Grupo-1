@@ -88,4 +88,11 @@ public class Deportista extends Usuario {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Nutricionista nutricionista;
+
+    // El entrenador es asignado automáticamente por el sistema.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_entrenador")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Entrenador entrenador;
 }
