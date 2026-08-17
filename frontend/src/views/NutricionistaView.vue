@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
@@ -16,6 +16,8 @@ const plantillas = ref([])
 const busqueda = ref('')
 
 const idDeportistaSeleccionado = ref('')
+const fichaNutricional = ref(null)
+const cargandoFicha = ref(false)
 const idPlantillaSeleccionada = ref('')
 const idPlantillaDetalle = ref(null)
 const fechaInicio = ref('')
@@ -53,6 +55,31 @@ const cargarDeportistas = async () => {
     cargandoDeportistas.value = false
   }
 }
+
+
+const cargarFichaNutricional = async idDeportista => {
+  fichaNutricional.value = null
+
+  if (!idDeportista) return
+
+  cargandoFicha.value = true
+  mensajeError.value = ''
+
+  try {
+    const respuesta = await api.get(
+      `/api/nutricionistas/${idNutricionista}/deportistas/${idDeportista}/ficha`
+    )
+
+    fichaNutricional.value = respuesta.data
+  } catch (error) {
+    console.error(error)
+    mensajeError.value =
+      'No se pudo cargar la información del deportista.'
+  } finally {
+    cargandoFicha.value = false
+  }
+}
+
 
 const buscarPlantillas = async () => {
   cargandoPlantillas.value = true
@@ -172,6 +199,10 @@ const cerrarSesion = () => {
   authStore.logout()
   router.push('/login')
 }
+
+watch(idDeportistaSeleccionado, nuevoId => {
+  cargarFichaNutricional(nuevoId)
+})
 
 onMounted(() => {
   if (!authStore.idUsuario) {
@@ -459,7 +490,195 @@ onMounted(() => {
             </div>
           </div>
         </div>
+        <!-- Ficha informativa del deportista -->
+        <div v-if="idDeportistaSeleccionado" class="col-12">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+              <h5 class="mb-0">
+                <i class="bi bi-person-vcard text-success me-2"></i>
+                Información del deportista
+              </h5>
+            </div>
 
+            <div class="card-body">
+              <div v-if="cargandoFicha" class="text-center py-4">
+                <div class="spinner-border text-success"></div>
+              </div>
+
+              <div v-else-if="fichaNutricional" class="row g-4">
+                <!-- Preferencias -->
+                <div class="col-md-6">
+                  <h6>Preferencias alimentarias</h6>
+
+                  <div
+                    v-if="!fichaNutricional.preferencias?.length"
+                    class="text-secondary"
+                  >
+                    Sin preferencias registradas.
+                  </div>
+
+                  <ul v-else class="list-group">
+                    <li
+                      v-for="(preferencia, indice) in fichaNutricional.preferencias"
+                      :key="indice"
+                      class="list-group-item"
+                    >
+              <span
+                class="badge me-2"
+                :class="
+                  preferencia.preferencia
+                    ? 'text-bg-success'
+                    : 'text-bg-danger'
+                "
+              >
+                {{ preferencia.preferencia ? 'Prefiere' : 'Evitar' }}
+              </span>
+
+                      <strong>{{ preferencia.alimento }}</strong>
+
+                      <div class="small text-secondary mt-1">
+                        {{ preferencia.descripcion || 'Sin descripción' }}
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Limitaciones -->
+                <div class="col-md-6">
+                  <h6>Limitaciones</h6>
+
+                  <div
+                    v-if="!fichaNutricional.limitaciones?.length"
+                    class="text-secondary"
+                  >
+                    Sin limitaciones registradas.
+                  </div>
+
+                  <ul v-else class="list-group">
+                    <li
+                      v-for="limitacion in fichaNutricional.limitaciones"
+                      :key="limitacion.idLimitacion"
+                      class="list-group-item"
+                    >
+                      <strong>
+                        {{ limitacion.tipo || 'Limitación' }}
+                      </strong>
+
+                      <div>
+                        {{ limitacion.descripcion || 'Sin descripción' }}
+                      </div>
+
+                      <small class="text-secondary">
+                        Severidad:
+                        {{ limitacion.severidad || 'No especificada' }}
+                      </small>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Meta personal -->
+                <div class="col-md-6">
+                  <h6>Meta personal vigente</h6>
+
+                  <div
+                    v-if="!fichaNutricional.metaPersonal"
+                    class="text-secondary"
+                  >
+                    Sin meta personal registrada.
+                  </div>
+
+                  <div v-else class="border rounded p-3">
+                    <div>
+                      <strong>Tipo:</strong>
+                      {{ fichaNutricional.metaPersonal.tipoMeta || 'No especificado' }}
+                    </div>
+
+                    <div>
+                      <strong>Peso ideal:</strong>
+                      {{ fichaNutricional.metaPersonal.pesoIdeal ?? 'Sin registro' }}
+                      kg
+                    </div>
+
+                    <div>
+                      <strong>Grasa objetivo:</strong>
+                      {{
+                        fichaNutricional.metaPersonal
+                          .porcentajeGrasaObjetivo ?? 'Sin registro'
+                      }}%
+                    </div>
+
+                    <div>
+                      <strong>Estado:</strong>
+                      {{ fichaNutricional.metaPersonal.estadoMeta || 'No especificado' }}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Registro corporal -->
+                <div class="col-md-6">
+                  <h6>Último registro corporal</h6>
+
+                  <div
+                    v-if="!fichaNutricional.ultimoRegistroCorporal"
+                    class="text-secondary"
+                  >
+                    Sin registros corporales.
+                  </div>
+
+                  <div v-else class="border rounded p-3">
+                    <div>
+                      <strong>Fecha:</strong>
+                      {{
+                        fichaNutricional.ultimoRegistroCorporal
+                          .fechaRegistroCorporal || 'Sin fecha'
+                      }}
+                    </div>
+
+                    <div>
+                      <strong>Peso:</strong>
+                      {{
+                        fichaNutricional.ultimoRegistroCorporal.peso ??
+                        'Sin registro'
+                      }} kg
+                    </div>
+
+                    <div>
+                      <strong>IMC:</strong>
+                      {{
+                        fichaNutricional.ultimoRegistroCorporal.imc ??
+                        'Sin registro'
+                      }}
+                    </div>
+
+                    <div>
+                      <strong>Grasa corporal:</strong>
+                      {{
+                        fichaNutricional.ultimoRegistroCorporal
+                          .porcentajeGrasa ?? 'Sin registro'
+                      }}%
+                    </div>
+
+                    <div>
+                      <strong>Masa muscular:</strong>
+                      {{
+                        fichaNutricional.ultimoRegistroCorporal
+                          .masaMuscular ?? 'Sin registro'
+                      }}
+                    </div>
+
+                    <div>
+                      <strong>Cintura:</strong>
+                      {{
+                        fichaNutricional.ultimoRegistroCorporal.cintura ??
+                        'Sin registro'
+                      }} cm
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         <!-- Asignación -->
         <div class="col-12">
           <div class="card border-0 shadow-sm">
