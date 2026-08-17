@@ -55,16 +55,20 @@ public class SecurityConfig {
                     .requestMatchers("/api/auth/**", "/api/minutas/**").permitAll()
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")
                     .anyRequest().authenticated()
-                )
-                .addFilterBefore(
-                    jwtAuthenticationFilter,
-                    UsernamePasswordAuthenticationFilter.class
                 );
         } else {
             http.authorizeHttpRequests(auth -> auth
                 .anyRequest().permitAll()
             );
         }
+
+        // Aunque el modo estricto esté desactivado, procesa el JWT cuando exista.
+        // Así los controladores pueden identificar al usuario autenticado sin
+        // bloquear las rutas públicas usadas durante el desarrollo.
+        http.addFilterBefore(
+            jwtAuthenticationFilter,
+            UsernamePasswordAuthenticationFilter.class
+        );
 
         return http.build();
     }

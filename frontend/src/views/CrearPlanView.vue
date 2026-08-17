@@ -88,6 +88,14 @@ const validarRutinas = (rutinasAValidar) => {
 };
 
 const continuarACreacion = () => {
+  if (catalogo.value.length === 0) {
+    mensajeValidacion.value = 'No hay ejercicios disponibles. Reinicia el backend para cargar el catálogo base.';
+    return;
+  }
+  if (!catalogo.value.some(esBajaIntensidad)) {
+    mensajeValidacion.value = 'Faltan ejercicios de movilidad o estiramiento para crear la rutina de intensidad baja.';
+    return;
+  }
   if (diasDescanso.value.length !== 2) {
     mensajeValidacion.value = 'Debes seleccionar exactamente dos días de descanso.';
     return;
@@ -170,7 +178,7 @@ onMounted(() => store.fetchPreparacion(deportistaId));
             <div class="row g-3">
               <div class="col-6 col-md-3"><strong class="d-block">Edad</strong>{{ mostrarMedida(infoDeportista.edad, 'años') }}</div>
               <div class="col-6 col-md-3"><strong class="d-block">Nivel físico</strong>{{ mostrarDato(infoDeportista.nivelFisico) }}</div>
-              <div class="col-6 col-md-3"><strong class="d-block">Peso</strong>{{ mostrarMedida(infoDeportista.pesoKG, 'kg') }}</div>
+              <div class="col-6 col-md-3"><strong class="d-block">Peso</strong>{{ mostrarMedida(infoDeportista.pesoKg, 'kg') }}</div>
               <div class="col-6 col-md-3"><strong class="d-block">Altura</strong>{{ mostrarMedida(infoDeportista.altura, 'm') }}</div>
               <div class="col-6 col-md-3"><strong class="d-block">Racha actual</strong>{{ mostrarDato(infoDeportista.rachaActual, '0') }} días</div>
               <div class="col-12 col-md-9">

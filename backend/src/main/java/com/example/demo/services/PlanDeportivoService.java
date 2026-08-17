@@ -11,10 +11,18 @@ import com.example.demo.entities.Deportista;
 import com.example.demo.dto.RutinaDTO;
 import com.example.demo.entities.Rutina;
 import com.example.demo.dto.PlanDeportivoPreparacionDTO;
+import com.example.demo.dto.PlanDeportivoPreparacionDTO.DeportistaPreparacionDTO;
+import com.example.demo.dto.PlanDeportivoPreparacionDTO.LimitacionResumenDTO;
+import com.example.demo.dto.PlanDeportivoPreparacionDTO.PlanResumenDTO;
+import com.example.demo.dto.PlanDeportivoPreparacionDTO.ValoracionResumenDTO;
+import com.example.demo.dto.PlanDeportistaResponseDTO;
 
 
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -49,6 +57,7 @@ public class PlanDeportivoService {
      * @param deportistaId
      * @return se retorna un DTO con la información necesaria
      */
+    @Transactional(readOnly = true)
     public PlanDeportivoPreparacionDTO obtenerDatosFichaDeportista(Long deportistaId) {
         // 1. Obtener datos clave del deportista
         Deportista infoDeportista = deportistaServ.sobtenerPerfilPorId(deportistaId);
@@ -64,18 +73,59 @@ public class PlanDeportivoService {
         String filtroLesion = lesion != null ? lesion.getDescripcion() : null;
         List<Ejercicio> ejerciciosFiltrados = ejercicioServ.obtenerEjerciciosPorLesion(filtroLesion);
 
-        // Construimos el DTO contenedor para enviarlo ordenado al Frontend
-       // Creamos el DTO vacío usando el constructor sin parámetros
+        List<LimitacionResumenDTO> limitaciones = infoDeportista.getLimitaciones() == null
+            ? List.of()
+            : infoDeportista.getLimitaciones().stream()
+                .map(this::convertirLimitacion)
+                .toList();
+
+        LimitacionResumenDTO lesionResumen = lesion == null ? null : convertirLimitacion(lesion);
+
+        DeportistaPreparacionDTO deportistaResumen = new DeportistaPreparacionDTO(
+            infoDeportista.getIdUsuario(),
+            infoDeportista.getNombreUsuario(),
+            infoDeportista.getApellidoUsuario(),
+            infoDeportista.getEdad(),
+            infoDeportista.getSexo(),
+            infoDeportista.getAltura(),
+            infoDeportista.getPesoKg(),
+            infoDeportista.getNivelFisico(),
+            infoDeportista.getRachaActual(),
+            limitaciones,
+            lesionResumen
+        );
+
+        List<PlanResumenDTO> historialResumen = historialPlanes.stream()
+            .map(plan -> new PlanResumenDTO(plan.getId(), plan.getEstado()))
+            .toList();
+
+        List<ValoracionResumenDTO> valoracionesResumen = valoracionesRecientes.stream()
+            .map(valoracion -> new ValoracionResumenDTO(
+                valoracion.getIdValoracion(),
+                valoracion.getPuntuacion(),
+                valoracion.getComentario(),
+                valoracion.getFecha()
+            ))
+            .toList();
+
         PlanDeportivoPreparacionDTO dto = new PlanDeportivoPreparacionDTO();
 
-        //Le asignamos cada lista y objeto de forma individual
-        dto.setInfoDeportista(infoDeportista);
-        dto.setHistorialPlanes(historialPlanes);
-        dto.setValoracionesRecientes(valoracionesRecientes);
+        dto.setInfoDeportista(deportistaResumen);
+        dto.setHistorialPlanes(historialResumen);
+        dto.setValoracionesRecientes(valoracionesResumen);
         dto.setEjerciciosFiltrados(ejerciciosFiltrados);
 
         // Retornamos el DTO completamente lleno
         return dto;
+    }
+
+    private LimitacionResumenDTO convertirLimitacion(Limitacion limitacion) {
+        return new LimitacionResumenDTO(
+            limitacion.getIdLimitacion(),
+            limitacion.getTipo(),
+            limitacion.getDescripcion(),
+            limitacion.getSeveridad()
+        );
     }
 
 
@@ -221,6 +271,57 @@ public class PlanDeportivoService {
             rutina.setPlanDeportivo(planPersistido);
             rutinaService.guardarRutina(rutina);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<PlanDeportistaResponseDTO> obtenerPlanVigenteDeportista(Long deportistaId) {
+        return planSemanalRepo
+            .findFirstByDeportistas_IdUsuarioAndEstadoIgnoreCaseOrderByIdDesc(deportistaId, "VALIDO")
+            .map(this::convertirPlanParaDeportista);
+    }
+
+    private PlanDeportistaResponseDTO convertirPlanParaDeportista(PlanDeportivo plan) {
+        PlanDeportistaResponseDTO respuesta = new PlanDeportistaResponseDTO();
+        respuesta.setIdPlan(plan.getId());
+        respuesta.setIdEntrenador(plan.getEntrenadorId());
+        respuesta.setEstado(plan.getEstado());
+
+        List<PlanDeportistaResponseDTO.RutinaPlanDTO> rutinas = new ArrayList<>();
+        for (Rutina rutina : rutinaService.obtenerRutinasPorPlan(plan.getId())) {
+            PlanDeportistaResponseDTO.RutinaPlanDTO rutinaDTO =
+                new PlanDeportistaResponseDTO.RutinaPlanDTO();
+            rutinaDTO.setIdRutina(rutina.getSesionId());
+            rutinaDTO.setDia(rutina.getDia());
+            rutinaDTO.setTipo(rutina.getTipo());
+
+            List<PlanDeportistaResponseDTO.EjercicioPlanDTO> ejercicios = rutina.getEjercicios()
+                .stream()
+                .sorted(Comparator.comparing(Ejercicio::getNombre, String.CASE_INSENSITIVE_ORDER))
+                .map(this::convertirEjercicioParaDeportista)
+                .toList();
+            rutinaDTO.setEjercicios(ejercicios);
+            rutinas.add(rutinaDTO);
+        }
+
+        respuesta.setRutinas(rutinas);
+        return respuesta;
+    }
+
+    private PlanDeportistaResponseDTO.EjercicioPlanDTO convertirEjercicioParaDeportista(
+        Ejercicio ejercicio
+    ) {
+        PlanDeportistaResponseDTO.EjercicioPlanDTO ejercicioDTO =
+            new PlanDeportistaResponseDTO.EjercicioPlanDTO();
+        ejercicioDTO.setIdEjercicio(ejercicio.getIdEjercicio());
+        ejercicioDTO.setNombre(ejercicio.getNombre());
+        ejercicioDTO.setDescripcion(ejercicio.getDescripcion());
+        ejercicioDTO.setTipo(ejercicio.getTipo());
+        ejercicioDTO.setSeries(ejercicio.getSeries());
+        ejercicioDTO.setRepeticiones(ejercicio.getRepeticiones());
+        ejercicioDTO.setDuracionMinutos(ejercicio.getDuracionMinutos());
+        ejercicioDTO.setDuracionSegundos(ejercicio.getDuracionSegundos());
+        ejercicioDTO.setEquipoNecesario(ejercicio.getEquipoNecesario());
+        return ejercicioDTO;
     }
     
 
