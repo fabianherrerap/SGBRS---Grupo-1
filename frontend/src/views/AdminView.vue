@@ -1,6 +1,11 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import api from '../services/api'
+import { useAuthStore } from '../stores/auth'
+
+const router = useRouter()
+const authStore = useAuthStore()
 
 const usuariosActivos = ref([])
 const deportistasBaneados = ref([])
@@ -47,10 +52,10 @@ const cargarDatos = async () => {
       api.get('/api/admin/estadisticas')
     ])
 
-    usuariosActivos.value = usuarios.data
-    deportistasBaneados.value = dep.data
-    entrenadoresBaneados.value = ent.data
-    nutricionistasBaneados.value = nut.data
+    usuariosActivos.value = convertirAArray(usuarios.data)
+    deportistasBaneados.value = convertirAArray(dep.data)
+    entrenadoresBaneados.value = convertirAArray(ent.data)
+    nutricionistasBaneados.value = convertirAArray(nut.data)
     estadisticas.value = stats.data
 
 
@@ -111,6 +116,11 @@ const obtenerId = (usuario) => {
   return usuario.idUsuario ?? usuario.id_usuario ?? usuario.id
 }
 
+const cerrarSesion = () => {
+  authStore.logout()
+  router.push('/login')
+}
+
 onMounted(cargarDatos)
 </script>
 
@@ -119,11 +129,16 @@ onMounted(cargarDatos)
 
     <!-- BARRA SUPERIOR -->
     <nav class="navbar navbar-dark admin-navbar shadow-sm">
-      <div class="container">
+      <div class="container d-flex justify-content-between">
         <span class="navbar-brand fw-bold">
           <i class="bi bi-shield-fill me-2"></i>
           Panel de Administrador
         </span>
+
+        <button class="btn btn-outline-light btn-sm" @click="cerrarSesion">
+          <i class="bi bi-box-arrow-right me-1"></i>
+          Cerrar sesión
+        </button>
       </div>
     </nav>
 
@@ -252,7 +267,7 @@ onMounted(cargarDatos)
 
             <div
               v-for="usuario in usuariosActivos"
-              :key="usuario.idUsuario"
+              :key="obtenerId(usuario)"
               class="usuario"
             >
 
@@ -276,7 +291,7 @@ onMounted(cargarDatos)
 
                 <button
                   class="btn btn-sm admin-outline-btn"
-                  @click="banearUsuario(usuario.idUsuario)"
+                  @click="banearUsuario(obtenerId(usuario))"
                 >
                   <i class="bi bi-person-slash me-1"></i>
                   Banear
@@ -284,7 +299,7 @@ onMounted(cargarDatos)
 
                 <button
                   class="btn btn-sm btn-outline-danger"
-                  @click="eliminarUsuario(usuario.idUsuario)"
+                  @click="eliminarUsuario(obtenerId(usuario))"
                 >
                   <i class="bi bi-trash me-1"></i>
                   Eliminar

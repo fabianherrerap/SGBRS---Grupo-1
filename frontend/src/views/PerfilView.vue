@@ -16,11 +16,11 @@ const cerrarSesion = () => {
 
 const opciones = [
   {
-    id: 'registro-corporal',
-    titulo: 'Registro corporal',
-    descripcion: 'Registra y actualiza tus datos corporales.',
-    icon: 'bi-person-bounding-box',
-    ruta: '/deportista/registro-corporal'
+    id: 'datos-personales',
+    titulo: 'Datos personales',
+    descripcion: 'Consulta y actualiza tus datos personales y físicos.',
+    icon: 'bi-person-vcard',
+    ruta: '/deportista/datos-personales'
   },
   {
     id: 'preferencia-alimentaria',

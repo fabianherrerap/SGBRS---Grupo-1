@@ -14,6 +14,8 @@ import EntrenadorView from '@/views/EntrenadorView.vue'
 import PlanDeportistaView from '@/views/PlanDeportistaView.vue'
 import PerfilView from '@/views/PerfilView.vue'
 import MetaPersonalView from '@/views/MetaPersonalView.vue'
+import DatosPersonalesView from '@/views/DatosPersonalesView.vue'
+import LimitacionesView from '@/views/LimitacionesView.vue'
 
 // CORRECCIÓN DE INTEGRACIÓN:
 // LoginView y RegistroView habían quedado importados dos veces después de actualizar
@@ -74,6 +76,16 @@ const router = createRouter({
       path: '/deportista/registro-corporal',
       name: 'datos-fisicos',
       component: FormularioDeportistaView
+    },
+    {
+      path: '/deportista/datos-personales',
+      name: 'deportista-datos-personales',
+      component: DatosPersonalesView
+    },
+    {
+      path: '/deportista/limitaciones',
+      name: 'deportista-limitaciones',
+      component: LimitacionesView
     },
     {
       path: '/deportista',
