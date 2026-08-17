@@ -11,6 +11,11 @@ import com.example.demo.entities.Deportista;
 import com.example.demo.dto.RutinaDTO;
 import com.example.demo.entities.Rutina;
 import com.example.demo.dto.PlanDeportivoPreparacionDTO;
+import com.example.demo.dto.DeportistaPreparacionDTO;
+import com.example.demo.dto.EjercicioPreparacionDTO;
+import com.example.demo.dto.LimitacionPreparacionDTO;
+import com.example.demo.dto.PlanDeportivoResumenDTO;
+import com.example.demo.dto.ValoracionResumenDTO;
 
 
 import java.util.List;
@@ -49,9 +54,10 @@ public class PlanDeportivoService {
      * @param deportistaId
      * @return se retorna un DTO con la información necesaria
      */
+    @Transactional(readOnly = true) // Optimiza consultas de lectura al decirle a Hibernate y a la BD que solo es readOnly y que no va a modificar nada.
     public PlanDeportivoPreparacionDTO obtenerDatosFichaDeportista(Long deportistaId) {
         // 1. Obtener datos clave del deportista
-        Deportista infoDeportista = deportistaServ.sobtenerPerfilPorId(deportistaId);
+        Deportista infoDeportista = deportistaServ.obtenerPerfilConLimitaciones(deportistaId);
         
         // 2. Buscar historial de planes semanales anteriores
         List <PlanDeportivo> historialPlanes = planSemanalRepo.findByDeportistas_IdUsuario(deportistaId);
@@ -64,18 +70,95 @@ public class PlanDeportivoService {
         String filtroLesion = lesion != null ? lesion.getDescripcion() : null;
         List<Ejercicio> ejerciciosFiltrados = ejercicioServ.obtenerEjerciciosPorLesion(filtroLesion);
 
-        // Construimos el DTO contenedor para enviarlo ordenado al Frontend
-       // Creamos el DTO vacío usando el constructor sin parámetros
-        PlanDeportivoPreparacionDTO dto = new PlanDeportivoPreparacionDTO();
+        return new PlanDeportivoPreparacionDTO(
+            convertirDeportista(infoDeportista),
+            historialPlanes.stream().map(this::convertirPlan).toList(),
+            valoracionesRecientes.stream().map(this::convertirValoracion).toList(),
+            ejerciciosFiltrados.stream().map(this::convertirEjercicio).toList()
+        );
+    }
 
-        //Le asignamos cada lista y objeto de forma individual
-        dto.setInfoDeportista(infoDeportista);
-        dto.setHistorialPlanes(historialPlanes);
-        dto.setValoracionesRecientes(valoracionesRecientes);
-        dto.setEjerciciosFiltrados(ejerciciosFiltrados);
+    /**
+     * Convierte un deportista en un DTO
+     * @param deportista
+     * @return DTO (@see DeportistaPreparacionDTO)
+     */
+    private DeportistaPreparacionDTO convertirDeportista(Deportista deportista) {
+        List<LimitacionPreparacionDTO> limitaciones = deportista.getLimitaciones() == null
+            ? List.of()
+            : deportista.getLimitaciones().stream().map(this::convertirLimitacion).toList();
+        Limitacion lesion = deportista.getLesion();
 
-        // Retornamos el DTO completamente lleno
-        return dto;
+        return new DeportistaPreparacionDTO(
+            deportista.getIdUsuario(),
+            deportista.getNombreUsuario(),
+            deportista.getApellidoUsuario(),
+            deportista.getEdad(),
+            deportista.getSexo(),
+            deportista.getAltura(),
+            deportista.getPesoKg(),
+            deportista.getNivelFisico(),
+            deportista.getRachaActual(),
+            limitaciones,
+            lesion == null ? null : convertirLimitacion(lesion)
+        );
+    }
+
+    /**
+     * Convierte una limitación en un DTO
+     * @param limitacion
+     * @return DTO (@see LimitacionPreparacionDTO)
+     */
+    private LimitacionPreparacionDTO convertirLimitacion(Limitacion limitacion) {
+        return new LimitacionPreparacionDTO(
+            limitacion.getIdLimitacion(),
+            limitacion.getTipo(),
+            limitacion.getDescripcion(),
+            limitacion.getSeveridad()
+        );
+    }
+    /**
+     * Convierte un plan en un DTO
+     * @param plan
+     * @return DTO (@see PlanDeportivoResumenDTO)
+     */
+    private PlanDeportivoResumenDTO convertirPlan(PlanDeportivo plan) {
+        return new PlanDeportivoResumenDTO(plan.getId(), plan.getEntrenadorId(), plan.getEstado());
+    }   
+
+    /**
+     * Convierte una valoración en un DTO
+     * @param valoracion
+     * @return DTO (@see ValoracionResumenDTO)
+     */
+    private ValoracionResumenDTO convertirValoracion(Valoracion valoracion) {
+        return new ValoracionResumenDTO(
+            valoracion.getIdValoracion(),
+            valoracion.getPuntuacion(),
+            valoracion.getComentario(),
+            valoracion.getFecha() == null ? null : valoracion.getFecha().toString(),
+            valoracion.getRutina() == null ? null : valoracion.getRutina().getSesionId()
+        );
+    }
+
+    /**
+     * Convierte un ejercicio en un DTO
+     * @param ejercicio
+     * @return DTO (@see EjercicioPreparacionDTO)
+     */
+    private EjercicioPreparacionDTO convertirEjercicio(Ejercicio ejercicio) {
+        return new EjercicioPreparacionDTO(
+            ejercicio.getIdEjercicio(),
+            ejercicio.getNombre(),
+            ejercicio.getDescripcion(),
+            ejercicio.getTipo(),
+            ejercicio.getLesion(),
+            ejercicio.getSeries(),
+            ejercicio.getRepeticiones(),
+            ejercicio.getDuracionMinutos(),
+            ejercicio.getDuracionSegundos(),
+            ejercicio.getEquipoNecesario()
+        );
     }
 
 

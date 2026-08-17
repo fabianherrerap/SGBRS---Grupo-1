@@ -14,6 +14,7 @@ public class EjercicioService {
         this.ejercicioRepo = ejercicioRepo;
         
     }
+
     // filtro de ejercicios por lesión
 
     /**

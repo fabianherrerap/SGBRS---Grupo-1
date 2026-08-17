@@ -1,18 +1,10 @@
 package com.example.demo.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 
 import lombok.*;
-
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.Set;
 
@@ -87,5 +79,6 @@ public class Deportista extends Usuario {
     @JoinColumn(name = "id_nutricionista")
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
+    @JsonIgnore // Evita bucles
     private Nutricionista nutricionista;
 }

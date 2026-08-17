@@ -1,9 +1,5 @@
 package com.example.demo.dto;
 
-import com.example.demo.entities.PlanDeportivo;
-import com.example.demo.entities.Valoracion;
-import com.example.demo.entities.Ejercicio;
-import com.example.demo.entities.Deportista;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,20 +8,20 @@ import lombok.Setter;
 @Setter
 public class PlanDeportivoPreparacionDTO {
 
-    private Deportista infoDeportista;
-    private List<PlanDeportivo> historialPlanes;
-    private List<Valoracion> valoracionesRecientes;
-    private List<Ejercicio> ejerciciosFiltrados;
+    private DeportistaPreparacionDTO infoDeportista;
+    private List<PlanDeportivoResumenDTO> historialPlanes;
+    private List<ValoracionResumenDTO> valoracionesRecientes;
+    private List<EjercicioPreparacionDTO> ejerciciosFiltrados;
 
     // Constructor vacío obligatorio para que Spring/Jackson procesen el JSON
     public PlanDeportivoPreparacionDTO() {
     }
 
     // Constructor explícito que elimina el error de "is undefined"
-    public PlanDeportivoPreparacionDTO(Deportista infoDeportista, 
-                                       List<PlanDeportivo> historialPlanes, 
-                                       List<Valoracion> valoracionesRecientes, 
-                                       List<Ejercicio> ejerciciosFiltrados) {
+    public PlanDeportivoPreparacionDTO(DeportistaPreparacionDTO infoDeportista,
+                                       List<PlanDeportivoResumenDTO> historialPlanes,
+                                       List<ValoracionResumenDTO> valoracionesRecientes,
+                                       List<EjercicioPreparacionDTO> ejerciciosFiltrados) {
         this.infoDeportista = infoDeportista;
         this.historialPlanes = historialPlanes;
         this.valoracionesRecientes = valoracionesRecientes;
