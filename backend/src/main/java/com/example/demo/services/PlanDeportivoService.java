@@ -11,6 +11,10 @@ import com.example.demo.entities.Deportista;
 import com.example.demo.dto.RutinaDTO;
 import com.example.demo.entities.Rutina;
 import com.example.demo.dto.PlanDeportivoPreparacionDTO;
+import com.example.demo.dto.PlanDeportivoPreparacionDTO.DeportistaPreparacionDTO;
+import com.example.demo.dto.PlanDeportivoPreparacionDTO.LimitacionResumenDTO;
+import com.example.demo.dto.PlanDeportivoPreparacionDTO.PlanResumenDTO;
+import com.example.demo.dto.PlanDeportivoPreparacionDTO.ValoracionResumenDTO;
 import com.example.demo.dto.PlanDeportistaResponseDTO;
 
 
@@ -53,6 +57,7 @@ public class PlanDeportivoService {
      * @param deportistaId
      * @return se retorna un DTO con la información necesaria
      */
+    @Transactional(readOnly = true)
     public PlanDeportivoPreparacionDTO obtenerDatosFichaDeportista(Long deportistaId) {
         // 1. Obtener datos clave del deportista
         Deportista infoDeportista = deportistaServ.sobtenerPerfilPorId(deportistaId);
@@ -68,18 +73,59 @@ public class PlanDeportivoService {
         String filtroLesion = lesion != null ? lesion.getDescripcion() : null;
         List<Ejercicio> ejerciciosFiltrados = ejercicioServ.obtenerEjerciciosPorLesion(filtroLesion);
 
-        // Construimos el DTO contenedor para enviarlo ordenado al Frontend
-       // Creamos el DTO vacío usando el constructor sin parámetros
+        List<LimitacionResumenDTO> limitaciones = infoDeportista.getLimitaciones() == null
+            ? List.of()
+            : infoDeportista.getLimitaciones().stream()
+                .map(this::convertirLimitacion)
+                .toList();
+
+        LimitacionResumenDTO lesionResumen = lesion == null ? null : convertirLimitacion(lesion);
+
+        DeportistaPreparacionDTO deportistaResumen = new DeportistaPreparacionDTO(
+            infoDeportista.getIdUsuario(),
+            infoDeportista.getNombreUsuario(),
+            infoDeportista.getApellidoUsuario(),
+            infoDeportista.getEdad(),
+            infoDeportista.getSexo(),
+            infoDeportista.getAltura(),
+            infoDeportista.getPesoKg(),
+            infoDeportista.getNivelFisico(),
+            infoDeportista.getRachaActual(),
+            limitaciones,
+            lesionResumen
+        );
+
+        List<PlanResumenDTO> historialResumen = historialPlanes.stream()
+            .map(plan -> new PlanResumenDTO(plan.getId(), plan.getEstado()))
+            .toList();
+
+        List<ValoracionResumenDTO> valoracionesResumen = valoracionesRecientes.stream()
+            .map(valoracion -> new ValoracionResumenDTO(
+                valoracion.getIdValoracion(),
+                valoracion.getPuntuacion(),
+                valoracion.getComentario(),
+                valoracion.getFecha()
+            ))
+            .toList();
+
         PlanDeportivoPreparacionDTO dto = new PlanDeportivoPreparacionDTO();
 
-        //Le asignamos cada lista y objeto de forma individual
-        dto.setInfoDeportista(infoDeportista);
-        dto.setHistorialPlanes(historialPlanes);
-        dto.setValoracionesRecientes(valoracionesRecientes);
+        dto.setInfoDeportista(deportistaResumen);
+        dto.setHistorialPlanes(historialResumen);
+        dto.setValoracionesRecientes(valoracionesResumen);
         dto.setEjerciciosFiltrados(ejerciciosFiltrados);
 
         // Retornamos el DTO completamente lleno
         return dto;
+    }
+
+    private LimitacionResumenDTO convertirLimitacion(Limitacion limitacion) {
+        return new LimitacionResumenDTO(
+            limitacion.getIdLimitacion(),
+            limitacion.getTipo(),
+            limitacion.getDescripcion(),
+            limitacion.getSeveridad()
+        );
     }
 
 
