@@ -33,7 +33,7 @@ public class NutricionistaService {
         respuesta.setEdad(deportista.getEdad());
         respuesta.setSexo(deportista.getSexo());
         respuesta.setAltura(deportista.getAltura());
-        respuesta.setPesoKg(deportista.getPesoKG());
+        respuesta.setPesoKg(deportista.getPesoKg());
         respuesta.setNivelFisico(deportista.getNivelFisico());
 
         if (deportista.getNutricionista() != null) {

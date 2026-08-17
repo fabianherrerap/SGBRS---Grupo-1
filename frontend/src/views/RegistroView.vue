@@ -2,8 +2,10 @@
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '../services/api';
+import { useAuthStore } from '../stores/auth';
 
 const router = useRouter();
+const authStore = useAuthStore();
 
 // Variables del formulario
 const nombre = ref('');
@@ -17,42 +19,45 @@ const selectedRole = ref('deportista');
 const errorMsg = ref('');
 const successMsg = ref('');
 const showPassword = ref(false);
+const submitting = ref(false);
 
-// Omitimos al "admin" del autoregistro por seguridad
 const roles = [
   { id: 'deportista', label: 'Deportista', icon: 'bi-person-arms-up' },
   { id: 'entrenador', label: 'Entrenador', icon: 'bi-clipboard2-pulse' },
   { id: 'nutricionista', label: 'Nutricionista', icon: 'bi-heart-pulse-fill' }
 ];
 
+const rutasPorRol = {
+  deportista: '/datos-fisicos',
+  entrenador: '/entrenador',
+  nutricionista: '/nutricionista',
+};
+
 const selectRole = (roleId) => {
   selectedRole.value = roleId;
 };
 
-// Se habilita el botón solo si todos los campos están llenos
 const canSubmit = computed(() => {
   return nombre.value && apellido.value && correo.value && contrasena.value && confirmarContrasena.value;
 });
 
 const handleRegister = async () => {
-  // Limpiamos mensajes previos
   errorMsg.value = '';
   successMsg.value = '';
 
-  // Validación 1: Las contraseñas deben coincidir
   if (contrasena.value !== confirmarContrasena.value) {
     errorMsg.value = 'Las contraseñas no coinciden.';
     return;
   }
 
-  // Validación 2: Longitud mínima (opcional, ajusta según tu backend)
   if (contrasena.value.length < 6) {
     errorMsg.value = 'La contraseña debe tener al menos 6 caracteres.';
     return;
   }
 
+  submitting.value = true;
+
   try {
-    // Asegúrate de que la ruta coincida con el endpoint de registro en tu AuthController
     await api.post('/api/auth/registro', {
       nombre: nombre.value,
       apellido: apellido.value,
@@ -61,24 +66,33 @@ const handleRegister = async () => {
       rol: selectedRole.value
     });
 
-    // Si sale bien, mostramos mensaje de éxito y redirigimos al login tras 2 segundos
-    successMsg.value = '¡Cuenta creada con éxito! Redirigiendo al inicio de sesión...';
-    
+    successMsg.value = '¡Cuenta creada con éxito! Redirigiendo...';
+
+    const loginResponse = await api.post('/api/auth/login', {
+      correo: correo.value,
+      contrasena: contrasena.value,
+      rol: selectedRole.value
+    });
+
+    const { token } = loginResponse.data;
+    authStore.login(token);
+
     setTimeout(() => {
-      router.push('/login');
-    }, 2000);
+      router.push(rutasPorRol[selectedRole.value] || '/');
+    }, 1200);
 
   } catch (error) {
     console.error("Register error:", error);
-    
+
     if (error.response?.status === 400) {
-      // Si tu backend arroja un 400, suele ser porque el correo ya existe
       errorMsg.value = error.response.data || 'El correo ingresado ya está en uso.';
     } else if (error.code === 'ERR_NETWORK') {
       errorMsg.value = 'No se pudo conectar con el servidor.';
     } else {
       errorMsg.value = 'Ocurrió un error al registrar. Intente más tarde.';
     }
+  } finally {
+    submitting.value = false;
   }
 };
 </script>
@@ -109,7 +123,7 @@ const handleRegister = async () => {
                     </div>
 
                     <form autocomplete="off" @submit.prevent="handleRegister">
-                        
+
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold text-muted small">Nombre</label>
@@ -181,11 +195,11 @@ const handleRegister = async () => {
 <style scoped>
 .login-wrapper {
   min-height: 100vh;
-  /* Mantuve el degradado azul. Si usaste foto de fondo en el Login, pega aquí exactamente el mismo código CSS que usaste allá */
+
   background: linear-gradient(135deg, #577dc2, #2f4b7e);
 }
 
-/* Animación suave para cuando aparecen los mensajes de error/éxito 
+/* Animación para cuando aparecen los mensajes de error/éxito
 .fade-enter-active, .fade-leave-active {
   transition: opacity 0.3s ease;
 }
