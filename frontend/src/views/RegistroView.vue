@@ -28,7 +28,7 @@ const roles = [
 ];
 
 const rutasPorRol = {
-  deportista: '/datos-fisicos',
+  deportista: '/deportista/registro-corporal',
   entrenador: '/entrenador',
   nutricionista: '/nutricionista',
 };

@@ -10,7 +10,7 @@ const deportistas = ref([])
 const cargando = ref(true)
 const mensajeError = ref('')
 const mensajeExito = ref('')
-const idDeportistaAntiguo = ref('')
+
 
 const cargarDeportistas = async () => {
   cargando.value = true
@@ -30,37 +30,7 @@ const cargarDeportistas = async () => {
   }
 }
 
-const asignarDeportistaAntiguo = async () => {
-  const idDeportista = Number(idDeportistaAntiguo.value)
 
-  mensajeError.value = ''
-  mensajeExito.value = ''
-
-  if (!Number.isInteger(idDeportista) || idDeportista <= 0) {
-    mensajeError.value = 'Ingresa un ID de deportista válido.'
-    return
-  }
-
-  try {
-    const respuesta = await api.post(
-      `/api/entrenadores/asignar-automaticamente/${idDeportista}`
-    )
-
-    idDeportistaAntiguo.value = ''
-
-    if (respuesta.data.idEntrenador === authStore.idUsuario) {
-      mensajeExito.value = 'Deportista asignado a tu lista correctamente.'
-      await cargarDeportistas()
-    } else {
-      mensajeExito.value =
-        `El sistema asignó al deportista al entrenador #${respuesta.data.idEntrenador}.`
-    }
-  } catch (error) {
-    mensajeError.value =
-      error.response?.data?.message ||
-      'No se pudo asignar el deportista.'
-  }
-}
 
 const crearPlan = (idDeportista) => {
   router.push(`/crear-plan/${idDeportista}`)
@@ -165,35 +135,6 @@ onMounted(cargarDeportistas)
             </div>
           </article>
         </div>
-      </section>
-
-      <section class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3">
-          <h5 class="mb-0">
-            <i class="bi bi-person-add text-primary me-2"></i>
-            Asignar cuenta antigua
-          </h5>
-        </div>
-
-        <form class="card-body" @submit.prevent="asignarDeportistaAntiguo">
-          <p class="text-muted small">
-            Uso temporal para deportistas creados antes de la asignación
-            automática. El sistema elegirá al entrenador con menor carga.
-          </p>
-
-          <div class="input-group">
-            <input
-              v-model="idDeportistaAntiguo"
-              class="form-control"
-              type="number"
-              min="1"
-              placeholder="ID del deportista"
-            />
-            <button class="btn btn-outline-primary" type="submit">
-              Asignar automáticamente
-            </button>
-          </div>
-        </form>
       </section>
     </main>
   </div>

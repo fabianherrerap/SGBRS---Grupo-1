@@ -5,7 +5,6 @@ import com.example.demo.dto.DeportistaPerfilResponseDTO;
 import com.example.demo.dto.DeportistaPerfilUpdateDTO;
 import com.example.demo.dto.LimitacionPreparacionDTO;
 import com.example.demo.dto.RutinaRecienteDTO;
-import com.example.demo.entities.Deportista;
 import com.example.demo.services.DeportistaService;
 
 import lombok.RequiredArgsConstructor;
@@ -46,15 +45,14 @@ public class DeportistaController {
     }
 
     @PostMapping("/datos-fisicos")
-    public ResponseEntity<Deportista> guardarDatosFisicos(
+    public ResponseEntity<Void> guardarDatosFisicos(
             @RequestBody DatosDeportistaRequestDTO request,
             Authentication authentication) {
 
         String correo = obtenerCorreo(authentication);
-        Deportista actualizado =
-                deportistaService.actualizarDatosFisicos(correo, request);
+        deportistaService.actualizarDatosFisicos(correo, request);
 
-        return ResponseEntity.ok(actualizado);
+        return ResponseEntity.noContent().build();
     }
 
     // Obtiene las limitaciones asignadas al deportista autenticado

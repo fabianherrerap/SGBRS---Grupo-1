@@ -24,17 +24,5 @@ public class EntrenadorController {
         );
     }
 
-    /**
-     * Permite asignar cuentas antiguas. El sistema elige automáticamente
-     * al entrenador que tiene menos deportistas.
-     */
-    @PostMapping("/asignar-automaticamente/{idDeportista}")
-    public ResponseEntity<DeportistaEntrenadorResponseDTO>
-    asignarEntrenadorAutomaticamente(
-            @PathVariable Long idDeportista
-    ) {
-        return ResponseEntity.ok(
-                entrenadorService.asignarEntrenadorAutomaticamente(idDeportista)
-        );
-    }
+
 }
