@@ -1,6 +1,7 @@
 package com.example.demo.controllers;
 
 import com.example.demo.dto.EstadisticasUsuariosDTO;
+import com.example.demo.dto.UsuarioAdminDTO;
 import com.example.demo.entities.Deportista;
 import com.example.demo.entities.Entrenador;
 import com.example.demo.entities.Nutricionista;
@@ -17,21 +18,24 @@ import java.util.List;
 public class AdminController {
     private final AdminService adminService;
 
+    @GetMapping("/usuarios")
+    public ResponseEntity<List<UsuarioAdminDTO>> obtenerUsuariosActivos() {
+        return ResponseEntity.ok(adminService.obtenerUsuariosActivos());
+    }
+
+
     @GetMapping("/deportistas/baneados")
-    public ResponseEntity<List<Deportista>> deportistasBan()
-    {
+    public ResponseEntity<List<UsuarioAdminDTO>> deportistasBan() {
         return ResponseEntity.ok(adminService.deportistasBan());
     }
 
     @GetMapping("/entrenadores/baneados")
-    public ResponseEntity<List<Entrenador>> entrenadoresBan()
-    {
+    public ResponseEntity<List<UsuarioAdminDTO>> entrenadoresBan() {
         return ResponseEntity.ok(adminService.entrenadoresBan());
     }
 
     @GetMapping("/nutricionistas/baneados")
-    public ResponseEntity<List<Nutricionista>> nutricionistasBan()
-    {
+    public ResponseEntity<List<UsuarioAdminDTO>> nutricionistasBan() {
         return ResponseEntity.ok(adminService.nutricionistasBan());
     }
 
