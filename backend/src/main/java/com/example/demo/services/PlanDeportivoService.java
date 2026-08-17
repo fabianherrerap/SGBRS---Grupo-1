@@ -81,7 +81,7 @@ public class PlanDeportivoService {
     /**
      * Convierte un deportista en un DTO
      * @param deportista
-     * @return DTO (@see DeportistaPreparacionDTO)
+     * @return DTO {@link DeportistaPreparacionDTO}
      */
     private DeportistaPreparacionDTO convertirDeportista(Deportista deportista) {
         List<LimitacionPreparacionDTO> limitaciones = deportista.getLimitaciones() == null
@@ -107,7 +107,7 @@ public class PlanDeportivoService {
     /**
      * Convierte una limitación en un DTO
      * @param limitacion
-     * @return DTO (@see LimitacionPreparacionDTO)
+     * @return DTO {@link LimitacionPreparacionDTO}
      */
     private LimitacionPreparacionDTO convertirLimitacion(Limitacion limitacion) {
         return new LimitacionPreparacionDTO(
@@ -120,7 +120,7 @@ public class PlanDeportivoService {
     /**
      * Convierte un plan en un DTO
      * @param plan
-     * @return DTO (@see PlanDeportivoResumenDTO)
+     * @return DTO {@link PlanDeportivoResumenDTO}
      */
     private PlanDeportivoResumenDTO convertirPlan(PlanDeportivo plan) {
         return new PlanDeportivoResumenDTO(plan.getId(), plan.getEntrenadorId(), plan.getEstado());
@@ -129,7 +129,7 @@ public class PlanDeportivoService {
     /**
      * Convierte una valoración en un DTO
      * @param valoracion
-     * @return DTO (@see ValoracionResumenDTO)
+     * @return DTO {@link ValoracionResumenDTO}
      */
     private ValoracionResumenDTO convertirValoracion(Valoracion valoracion) {
         return new ValoracionResumenDTO(
@@ -144,7 +144,7 @@ public class PlanDeportivoService {
     /**
      * Convierte un ejercicio en un DTO
      * @param ejercicio
-     * @return DTO (@see EjercicioPreparacionDTO)
+     * @return DTO {@link EjercicioPreparacionDTO}
      */
     private EjercicioPreparacionDTO convertirEjercicio(Ejercicio ejercicio) {
         return new EjercicioPreparacionDTO(

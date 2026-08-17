@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,24 +29,48 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class FuncionesDeportistaServiceTests {
-
+    // Este test para verificar que la primera limitación asignada se conserva
     @Test
-    void asignaYQuitaUnaLimitacionExistenteSinDuplicarla() {
+    void asignaPrimeraLimitacionYCambiaAOtraSinConservarLaAnterior() {
         DeportistaRepository deportistaRepo = mock(DeportistaRepository.class);
         LimitacionRepository limitacionRepo = mock(LimitacionRepository.class);
         DeportistaService service = new DeportistaService(deportistaRepo, limitacionRepo, mock(RutinaRepository.class));
         Deportista deportista = new Deportista();
         deportista.setLimitaciones(new HashSet<>());
         Limitacion rodilla = limitacion(5L, "Rodilla");
+        Limitacion lumbar = limitacion(6L, "Lumbar");
         when(deportistaRepo.findByCorreo("deportista@test.cl")).thenReturn(Optional.of(deportista));
         when(limitacionRepo.findById(5L)).thenReturn(Optional.of(rodilla));
+        when(limitacionRepo.findById(6L)).thenReturn(Optional.of(lumbar));
 
         service.asignarLimitacion("deportista@test.cl", 5L);
-        service.asignarLimitacion("deportista@test.cl", 5L);
+        assertEquals(1, deportista.getLimitaciones().size());
+        assertTrue(deportista.getLimitaciones().contains(rodilla));
+
+        service.asignarLimitacion("deportista@test.cl", 6L);
 
         assertEquals(1, deportista.getLimitaciones().size());
-        service.quitarLimitacion("deportista@test.cl", 5L);
-        assertTrue(deportista.getLimitaciones().isEmpty());
+        assertFalse(deportista.getLimitaciones().contains(rodilla));
+        assertTrue(deportista.getLimitaciones().contains(lumbar));
+        assertEquals("Lumbar", deportista.getLesion().getDescripcion());
+    }
+
+    @Test
+    void reemplazaTodasLasAsociacionesAntiguasPorLaElegida() {
+        DeportistaRepository deportistaRepo = mock(DeportistaRepository.class);
+        LimitacionRepository limitacionRepo = mock(LimitacionRepository.class);
+        DeportistaService service = new DeportistaService(
+            deportistaRepo, limitacionRepo, mock(RutinaRepository.class));
+        Deportista deportista = new Deportista();
+        deportista.setLimitaciones(new HashSet<>(List.of(
+            limitacion(1L, "Rodilla"), limitacion(2L, "Lumbar"), limitacion(3L, "Tobillo"))));
+        Limitacion hombro = limitacion(4L, "Hombro");
+        when(deportistaRepo.findByCorreo("deportista@test.cl")).thenReturn(Optional.of(deportista));
+        when(limitacionRepo.findById(4L)).thenReturn(Optional.of(hombro));
+
+        service.asignarLimitacion("deportista@test.cl", 4L);
+
+        assertEquals(Set.of(hombro), deportista.getLimitaciones());
     }
 
     @Test

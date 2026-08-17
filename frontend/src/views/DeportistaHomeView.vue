@@ -9,8 +9,7 @@ const authStore = useAuthStore();
 
 const racha = ref(0);
 const catalogoLimitaciones = ref([]);
-const limitacionesOriginales = ref(new Set());
-const limitacionesSeleccionadas = ref(new Set());
+const limitacionSeleccionada = ref(null); // solo una limitación a la vez
 const cargandoLimitaciones = ref(false);
 const mensajeLimitaciones = ref('');
 const errorLimitaciones = ref('');
@@ -49,9 +48,7 @@ const cargarLimitaciones = async () => {
       api.get('/api/deportistas/me/limitaciones'),
     ]);
     catalogoLimitaciones.value = catalogo.data;
-    const ids = new Set(propias.data.map((item) => item.idLimitacion));
-    limitacionesOriginales.value = ids;
-    limitacionesSeleccionadas.value = new Set(ids);
+    limitacionSeleccionada.value = propias.data[0]?.idLimitacion ?? null;
   } catch (error) {
     errorLimitaciones.value = mensajeError(error, 'No fue posible cargar las limitaciones.');
   } finally {
@@ -59,31 +56,21 @@ const cargarLimitaciones = async () => {
   }
 };
 
-const alternarLimitacion = (idLimitacion) => {
-  const nuevas = new Set(limitacionesSeleccionadas.value);
-  if (nuevas.has(idLimitacion)) nuevas.delete(idLimitacion);
-  else nuevas.add(idLimitacion);
-  limitacionesSeleccionadas.value = nuevas;
-};
-
 const guardarLimitaciones = async () => {
   cargandoLimitaciones.value = true;
   mensajeLimitaciones.value = '';
   errorLimitaciones.value = '';
+  // verifica que se haya seleccionado una limitación
   try {
-    const agregar = [...limitacionesSeleccionadas.value]
-      .filter((id) => !limitacionesOriginales.value.has(id));
-    const quitar = [...limitacionesOriginales.value]
-      .filter((id) => !limitacionesSeleccionadas.value.has(id));
-    await Promise.all([
-      ...agregar.map((id) => api.post(`/api/deportistas/me/limitaciones/${id}`)),
-      ...quitar.map((id) => api.delete(`/api/deportistas/me/limitaciones/${id}`)),
-    ]);
-    limitacionesOriginales.value = new Set(limitacionesSeleccionadas.value);
+    if (!limitacionSeleccionada.value) { 
+      throw new Error('Debes seleccionar una limitación.');
+    }
+    await api.post(`/api/deportistas/me/limitaciones/${limitacionSeleccionada.value}`);
     mensajeLimitaciones.value = 'Limitaciones guardadas correctamente.';
   } catch (error) {
-    errorLimitaciones.value = mensajeError(error, 'No fue posible guardar las limitaciones.');
-    await cargarLimitaciones();
+    errorLimitaciones.value = error.response
+      ? mensajeError(error, 'No fue posible guardar las limitaciones.')
+      : error.message;
   } finally {
     cargandoLimitaciones.value = false;
   }
@@ -254,9 +241,8 @@ onMounted(() => Promise.all([cargarLimitaciones(), cargarRutinasRecientes()]));
               <div v-else class="vstack gap-2 mb-3">
                 <label v-for="limitacion in catalogoLimitaciones" :key="limitacion.idLimitacion"
                   class="form-check border rounded p-3 ps-5">
-                  <input class="form-check-input" type="checkbox"
-                    :checked="limitacionesSeleccionadas.has(limitacion.idLimitacion)"
-                    @change="alternarLimitacion(limitacion.idLimitacion)">
+                  <input v-model="limitacionSeleccionada" class="form-check-input" type="radio"
+                    name="limitacion" :value="limitacion.idLimitacion">
                   <span class="fw-semibold">{{ limitacion.descripcion }}</span>
                   <small class="d-block text-muted">{{ limitacion.tipo }} · {{ limitacion.severidad || 'Sin severidad' }}</small>
                 </label>

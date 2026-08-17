@@ -35,7 +35,7 @@ public class DeportistaController {
     /**
      * Obtiene las limitaciones asignadas al deportista autenticado
      * @param authentication
-     * @return
+     * @return {@link LimitacionPreparacionDTO}
      */
     @GetMapping("/me/limitaciones")
     public List<LimitacionPreparacionDTO> obtenerMisLimitaciones(Authentication authentication) {
@@ -45,7 +45,7 @@ public class DeportistaController {
      * Asigna una limitación al deportista autenticado
      * @param idLimitacion
      * @param authentication
-     * @return
+     * @return {@link ResponseEntity}
      */
     @PostMapping("/me/limitaciones/{idLimitacion}")
     public ResponseEntity<Void> asignarLimitacion(
@@ -59,7 +59,7 @@ public class DeportistaController {
      * Quita una limitación al deportista autenticado
      * @param idLimitacion
      * @param authentication
-     * @return
+     * @return {@link ResponseEntity}
      */
     @DeleteMapping("/me/limitaciones/{idLimitacion}")
     public ResponseEntity<Void> quitarLimitacion(
@@ -71,7 +71,7 @@ public class DeportistaController {
     /**
      * Obtiene las rutinas recientes del deportista autenticado
      * @param authentication
-     * @return
+     * @return  {@link RutinaRecienteDTO}
      */
     @GetMapping("/me/rutinas-recientes")
     public List<RutinaRecienteDTO> obtenerRutinasRecientes(Authentication authentication) {

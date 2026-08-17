@@ -108,6 +108,7 @@ public class DeportistaService {
         if (deportista.getLimitaciones() == null) {
             deportista.setLimitaciones(new HashSet<>());
         }
+        deportista.getLimitaciones().clear(); // Esto limpia las limitaciones anteriores para que haya solo una
         deportista.getLimitaciones().add(limitacion);
     }
 
