@@ -5,9 +5,11 @@ package com.example.demo.services;
 import com.example.demo.dto.PreferenciaAlimentariaDTO;
 import com.example.demo.entities.Deportista;
 import com.example.demo.entities.PreferenciaAlimentaria;
+import com.example.demo.entities.Usuario;
 import com.example.demo.id.idPreferenciaAlimentaria;
 import com.example.demo.repositories.DeportistaRepository;
 import com.example.demo.repositories.PreferenciaAlimentariaRepository;
+import com.example.demo.repositories.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,10 +23,17 @@ public class PreferenciaAlimentariaService {
 
     private final DeportistaRepository deportistaRepository;
 
-    public PreferenciaAlimentariaService(PreferenciaAlimentariaRepository preferenciaAlimentariaRepository, DeportistaRepository deportistaRepository){
+    private final UsuarioRepository usuarioRepository;
+
+    public PreferenciaAlimentariaService(
+            PreferenciaAlimentariaRepository preferenciaAlimentariaRepository,
+            DeportistaRepository deportistaRepository,
+            UsuarioRepository usuarioRepository
+    ){
 
         this.preferenciaAlimentariaRepository = preferenciaAlimentariaRepository;
         this.deportistaRepository = deportistaRepository;
+        this.usuarioRepository = usuarioRepository;
 
     }
 
@@ -72,7 +81,14 @@ public class PreferenciaAlimentariaService {
     //Comprueba datos que ingresan.
     //Genera nuevo numero de preferencia.
     //Registra en la BD.
-    public PreferenciaAlimentaria registrarPreferenciaAlimentaria(Long idDeportista, PreferenciaAlimentariaDTO datos) {
+    public PreferenciaAlimentaria registrarPreferenciaAlimentaria(String correo, PreferenciaAlimentariaDTO datos) {
+
+        //Busca id usuario(deportista) por el correo del usuario.
+        Usuario usuario = usuarioRepository.findByCorreo(correo).orElseThrow(() ->
+                new RuntimeException("Usuario no encontrado"));
+
+        //Obtiene el id del usuario = id deportista.
+        Long idDeportista = usuario.getIdUsuario();
 
         //Obtiene el deportista por el Id del repositorio.
         //O envia mensaje si no se encuentra en la base de datos.
