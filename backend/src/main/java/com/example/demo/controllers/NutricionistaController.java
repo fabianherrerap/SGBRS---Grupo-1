@@ -6,6 +6,7 @@ import com.example.demo.services.NutricionistaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.example.demo.dto.FichaNutricionalResponseDTO;
 
 import java.util.List;
 import java.util.Optional;
@@ -52,6 +53,23 @@ public class NutricionistaController {
     ) {
         return ResponseEntity.ok(
                 nutriService.asignarNutricionistaAutomaticamente(
+                        idDeportista
+                )
+        );
+    }
+
+
+    @GetMapping(
+            "/{idNutricionista}/deportistas/{idDeportista}/ficha"
+    )
+    public ResponseEntity<FichaNutricionalResponseDTO>
+    obtenerFichaNutricional(
+            @PathVariable Long idNutricionista,
+            @PathVariable Long idDeportista
+    ) {
+        return ResponseEntity.ok(
+                nutriService.obtenerFichaNutricional(
+                        idNutricionista,
                         idDeportista
                 )
         );

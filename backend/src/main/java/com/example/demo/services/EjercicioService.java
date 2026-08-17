@@ -3,6 +3,7 @@ import org.springframework.stereotype.Service;
 import com.example.demo.repositories.EjercicioRepository;
 import com.example.demo.entities.Ejercicio;
 import java.util.List;
+import java.util.Comparator;
 
 
 @Service
@@ -24,9 +25,13 @@ public class EjercicioService {
      */
     public List<Ejercicio> obtenerEjerciciosPorLesion(String lesion) {
         if (lesion == null || lesion.trim().isEmpty()) {
-            return ejercicioRepo.findAll(); // Devuelve todos si no hay lesión
+            return ejercicioRepo.findAll().stream()
+                    .sorted(Comparator.comparing(Ejercicio::getNombre, String.CASE_INSENSITIVE_ORDER))
+                    .toList(); // Devuelve todos si no hay lesión
         }
-        return ejercicioRepo.findByLesion(lesion);
+        // Incluye los ejercicios generales y los creados específicamente
+        // para la lesión del deportista.
+        return ejercicioRepo.findCompatiblesConLesion(lesion.trim());
     }
 
     /**

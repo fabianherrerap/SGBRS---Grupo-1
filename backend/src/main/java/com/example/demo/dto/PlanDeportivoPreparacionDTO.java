@@ -17,11 +17,13 @@ public class PlanDeportivoPreparacionDTO {
     public PlanDeportivoPreparacionDTO() {
     }
 
-    // Constructor explícito que elimina el error de "is undefined"
-    public PlanDeportivoPreparacionDTO(DeportistaPreparacionDTO infoDeportista,
-                                       List<PlanDeportivoResumenDTO> historialPlanes,
-                                       List<ValoracionResumenDTO> valoracionesRecientes,
-                                       List<EjercicioPreparacionDTO> ejerciciosFiltrados) {
+    // Constructor explícito para construir el DTO completo
+    public PlanDeportivoPreparacionDTO(
+            DeportistaPreparacionDTO infoDeportista,
+            List<PlanDeportivoResumenDTO> historialPlanes,
+            List<ValoracionResumenDTO> valoracionesRecientes,
+            List<EjercicioPreparacionDTO> ejerciciosFiltrados) {
+
         this.infoDeportista = infoDeportista;
         this.historialPlanes = historialPlanes;
         this.valoracionesRecientes = valoracionesRecientes;

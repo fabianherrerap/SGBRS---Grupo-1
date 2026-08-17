@@ -37,4 +37,12 @@ public interface DeportistaRepository extends JpaRepository<Deportista, Long> {
             Long idNutricionista
     );
 
+    List<Deportista> findByEntrenador_IdUsuario(
+            Long idEntrenador
+    );
+
+    long countByEntrenador_IdUsuario(
+            Long idEntrenador
+    );
+
 }

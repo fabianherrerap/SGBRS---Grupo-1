@@ -1,12 +1,14 @@
 package com.example.demo.services;
 
 import com.example.demo.dto.EstadisticasUsuariosDTO;
+import com.example.demo.dto.UsuarioAdminDTO;
 import com.example.demo.entities.*;
 import com.example.demo.repositories.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -101,23 +103,82 @@ public class AdminService
         );
     }
 
-    @Transactional(readOnly = true)
-    public List<Deportista> deportistasBan()
-    {
-        return deportistaRepo.findByEstado(false);
+
+    public List<UsuarioAdminDTO> deportistasBan() {
+        return deportistaRepo.findByEstado(false)
+                .stream()
+                .map(usuario -> new UsuarioAdminDTO(
+                        usuario.getIdUsuario(),
+                        usuario.getNombreUsuario(),
+                        usuario.getApellidoUsuario(),
+                        usuario.getCorreo(),
+                        "Deportista"
+                ))
+                .toList();
     }
 
-    @Transactional(readOnly = true)
-    public List<Entrenador> entrenadoresBan()
-    {
-        return entrenadorRepo.findByEstado(false);
+    public List<UsuarioAdminDTO> entrenadoresBan() {
+        return entrenadorRepo.findByEstado(false)
+                .stream()
+                .map(usuario -> new UsuarioAdminDTO(
+                        usuario.getIdUsuario(),
+                        usuario.getNombreUsuario(),
+                        usuario.getApellidoUsuario(),
+                        usuario.getCorreo(),
+                        "Entrenador"
+                ))
+                .toList();
     }
 
-    @Transactional(readOnly = true)
-    public List<Nutricionista> nutricionistasBan()
-    {
-        return nutricionistaRepo.findByEstado(false);
+    public List<UsuarioAdminDTO> nutricionistasBan() {
+        return nutricionistaRepo.findByEstado(false)
+                .stream()
+                .map(usuario -> new UsuarioAdminDTO(
+                        usuario.getIdUsuario(),
+                        usuario.getNombreUsuario(),
+                        usuario.getApellidoUsuario(),
+                        usuario.getCorreo(),
+                        "Nutricionista"
+                ))
+                .toList();
     }
 
+
+    public List<UsuarioAdminDTO> obtenerUsuariosActivos() {
+
+        List<UsuarioAdminDTO> usuarios = new ArrayList<>();
+
+        deportistaRepo.findByEstado(true).forEach(usuario ->
+                usuarios.add(new UsuarioAdminDTO(
+                        usuario.getIdUsuario(),
+                        usuario.getNombreUsuario(),
+                        usuario.getApellidoUsuario(),
+                        usuario.getCorreo(),
+                        "Deportista"
+                ))
+        );
+
+        entrenadorRepo.findByEstado(true).forEach(usuario ->
+                usuarios.add(new UsuarioAdminDTO(
+                        usuario.getIdUsuario(),
+                        usuario.getNombreUsuario(),
+                        usuario.getApellidoUsuario(),
+                        usuario.getCorreo(),
+                        "Entrenador"
+                ))
+        );
+
+        nutricionistaRepo.findByEstado(true).forEach(usuario ->
+                usuarios.add(new UsuarioAdminDTO(
+                        usuario.getIdUsuario(),
+                        usuario.getNombreUsuario(),
+                        usuario.getApellidoUsuario(),
+                        usuario.getCorreo(),
+                        "Nutricionista"
+                ))
+        );
+
+        return usuarios;
+    }
 
 }
