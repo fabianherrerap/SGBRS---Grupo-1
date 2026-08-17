@@ -8,6 +8,8 @@ import NutricionistaView from '../views/NutricionistaView.vue'
 import MinutaDeportistaView from '../views/MinutaDeportistaView.vue'
 import FormularioDeportistaView from '@/views/FormularioDeportistaView.vue'
 import DeportistaHomeView from '@/views/DeportistaHomeView.vue'
+import EntrenadorView from '@/views/EntrenadorView.vue'
+import PlanDeportistaView from '@/views/PlanDeportistaView.vue'
 
 // CORRECCIÓN DE INTEGRACIÓN:
 // LoginView y RegistroView habían quedado importados dos veces después de actualizar
@@ -50,9 +52,19 @@ const router = createRouter({
       component: NutricionistaView
     },
     {
+      path: '/entrenador',
+      name: 'entrenador',
+      component: EntrenadorView
+    },
+    {
       path: '/deportista/minuta',
       name: 'minuta-deportista',
       component: MinutaDeportistaView
+    },
+    {
+      path: '/deportista/plan',
+      name: 'plan-deportista',
+      component: PlanDeportistaView
     },
     {
       path: '/datos-fisicos',

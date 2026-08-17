@@ -33,6 +33,10 @@ public class RutinaService {
     public List<Rutina> obtenerRutinas() {
         return rutinaRepo.findAll();
     }
+
+    public List<Rutina> obtenerRutinasPorPlan(Long idPlan) {
+        return rutinaRepo.findByPlanDeportivo_Id(idPlan);
+    }
     
     public Rutina obtenerRutina(Long id) {
         return rutinaRepo.findById(id).orElse(null);

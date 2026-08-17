@@ -11,10 +11,14 @@ import com.example.demo.entities.Deportista;
 import com.example.demo.dto.RutinaDTO;
 import com.example.demo.entities.Rutina;
 import com.example.demo.dto.PlanDeportivoPreparacionDTO;
+import com.example.demo.dto.PlanDeportistaResponseDTO;
 
 
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -221,6 +225,57 @@ public class PlanDeportivoService {
             rutina.setPlanDeportivo(planPersistido);
             rutinaService.guardarRutina(rutina);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<PlanDeportistaResponseDTO> obtenerPlanVigenteDeportista(Long deportistaId) {
+        return planSemanalRepo
+            .findFirstByDeportistas_IdUsuarioAndEstadoIgnoreCaseOrderByIdDesc(deportistaId, "VALIDO")
+            .map(this::convertirPlanParaDeportista);
+    }
+
+    private PlanDeportistaResponseDTO convertirPlanParaDeportista(PlanDeportivo plan) {
+        PlanDeportistaResponseDTO respuesta = new PlanDeportistaResponseDTO();
+        respuesta.setIdPlan(plan.getId());
+        respuesta.setIdEntrenador(plan.getEntrenadorId());
+        respuesta.setEstado(plan.getEstado());
+
+        List<PlanDeportistaResponseDTO.RutinaPlanDTO> rutinas = new ArrayList<>();
+        for (Rutina rutina : rutinaService.obtenerRutinasPorPlan(plan.getId())) {
+            PlanDeportistaResponseDTO.RutinaPlanDTO rutinaDTO =
+                new PlanDeportistaResponseDTO.RutinaPlanDTO();
+            rutinaDTO.setIdRutina(rutina.getSesionId());
+            rutinaDTO.setDia(rutina.getDia());
+            rutinaDTO.setTipo(rutina.getTipo());
+
+            List<PlanDeportistaResponseDTO.EjercicioPlanDTO> ejercicios = rutina.getEjercicios()
+                .stream()
+                .sorted(Comparator.comparing(Ejercicio::getNombre, String.CASE_INSENSITIVE_ORDER))
+                .map(this::convertirEjercicioParaDeportista)
+                .toList();
+            rutinaDTO.setEjercicios(ejercicios);
+            rutinas.add(rutinaDTO);
+        }
+
+        respuesta.setRutinas(rutinas);
+        return respuesta;
+    }
+
+    private PlanDeportistaResponseDTO.EjercicioPlanDTO convertirEjercicioParaDeportista(
+        Ejercicio ejercicio
+    ) {
+        PlanDeportistaResponseDTO.EjercicioPlanDTO ejercicioDTO =
+            new PlanDeportistaResponseDTO.EjercicioPlanDTO();
+        ejercicioDTO.setIdEjercicio(ejercicio.getIdEjercicio());
+        ejercicioDTO.setNombre(ejercicio.getNombre());
+        ejercicioDTO.setDescripcion(ejercicio.getDescripcion());
+        ejercicioDTO.setTipo(ejercicio.getTipo());
+        ejercicioDTO.setSeries(ejercicio.getSeries());
+        ejercicioDTO.setRepeticiones(ejercicio.getRepeticiones());
+        ejercicioDTO.setDuracionMinutos(ejercicio.getDuracionMinutos());
+        ejercicioDTO.setDuracionSegundos(ejercicio.getDuracionSegundos());
+        ejercicioDTO.setEquipoNecesario(ejercicio.getEquipoNecesario());
+        return ejercicioDTO;
     }
     
 
