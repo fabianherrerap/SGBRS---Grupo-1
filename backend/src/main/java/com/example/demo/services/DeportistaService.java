@@ -246,6 +246,17 @@ public class DeportistaService {
         return dto;
     }
 
+    @Transactional(readOnly = true)
+    public MetaPersonalDTO obtenerMetaPersonal(Long idDeportista) {
+        return metaPersonalRepository
+                .findTopByDeportistaIdUsuarioOrderByIdNroMetaPersonalDesc(idDeportista)
+                .map(this::convertirMeta)
+                .orElse(null);
+    }
+
+
+
+
     private MetaPersonalDTO convertirMeta(MetaPersonal meta) {
         MetaPersonalDTO dto = new MetaPersonalDTO();
         dto.setTipoMeta(meta.getTipoMeta());

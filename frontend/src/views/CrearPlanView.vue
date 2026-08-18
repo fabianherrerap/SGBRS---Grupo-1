@@ -192,6 +192,8 @@ onMounted(() => store.fetchPreparacion(deportistaId));
                 <span v-else>Sin lesión</span>
               </div>
               <div class="col-12">
+
+
                 <strong class="d-block mb-1">Limitaciones</strong>
                 <span v-if="!limitaciones.length">Sin limitaciones</span>
                 <span v-else class="d-flex flex-wrap gap-2">
@@ -203,6 +205,37 @@ onMounted(() => store.fetchPreparacion(deportistaId));
             </div>
           </div>
         </div>
+
+        <div class="col-12">
+          <strong class="d-block mb-1">Meta personal</strong>
+
+          <div v-if="infoDeportista.metaPersonal">
+    <span>
+      {{ infoDeportista.metaPersonal.tipoMeta || 'Meta sin descripción' }}
+    </span>
+
+            <span v-if="infoDeportista.metaPersonal.pesoIdeal">
+      · Peso ideal: {{ infoDeportista.metaPersonal.pesoIdeal }} kg
+    </span>
+
+            <span v-if="infoDeportista.metaPersonal.porcentajeGrasaObjetivo != null">
+      · Grasa objetivo:
+      {{ infoDeportista.metaPersonal.porcentajeGrasaObjetivo }}%
+    </span>
+
+            <span v-if="infoDeportista.metaPersonal.estadoMeta">
+      · Estado: {{ infoDeportista.metaPersonal.estadoMeta }}
+    </span>
+          </div>
+
+          <span v-else class="text-muted">
+    Sin meta personal registrada.
+  </span>
+        </div>
+
+
+
+
 
         <div class="row g-3">
           <div class="col-12 col-lg-4">

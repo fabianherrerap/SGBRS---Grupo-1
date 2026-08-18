@@ -13,9 +13,11 @@ public class DeportistaPreparacionDTO {
     private int edad;
     private String sexo;
     private float altura;
-    private float pesoKG;
+    private float pesoKg;
     private String nivelFisico;
     private int rachaActual;
     private List<LimitacionPreparacionDTO> limitaciones;
     private LimitacionPreparacionDTO lesion;
+    private MetaPersonalDTO metaPersonal;
+
 }

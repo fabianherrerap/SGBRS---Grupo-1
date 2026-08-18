@@ -103,8 +103,10 @@ public class PlanDeportivoService {
             deportista.getPesoKg(),
             deportista.getNivelFisico(),
             deportista.getRachaActual(),
-            limitaciones,
-            lesion == null ? null : convertirLimitacion(lesion)
+            limitaciones, lesion == null ? null : convertirLimitacion(lesion),
+                deportistaServ.obtenerMetaPersonal(deportista.getIdUsuario())
+
+
         );
     }
 
