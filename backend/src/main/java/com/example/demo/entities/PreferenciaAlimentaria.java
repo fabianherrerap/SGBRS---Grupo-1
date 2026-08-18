@@ -34,7 +34,7 @@ public class PreferenciaAlimentaria {
     private String preferencia;
 
     //Columna de alimento, pollo, arroz, fruta...
-    @Column(name = "alimento", length = 10)
+    @Column(name = "alimento", length = 50)
     private String alimento;
 
     //Descripcion detallada.

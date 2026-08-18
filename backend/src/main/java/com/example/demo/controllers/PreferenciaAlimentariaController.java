@@ -2,7 +2,6 @@ package com.example.demo.controllers;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import com.example.demo.dto.PreferenciaAlimentariaDTO;
-import com.example.demo.entities.PreferenciaAlimentaria;
 import com.example.demo.services.PreferenciaAlimentariaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -28,26 +27,15 @@ public class PreferenciaAlimentariaController {
 
 
     @PostMapping
-    public ResponseEntity<PreferenciaAlimentaria> registrar(
+    public ResponseEntity<Void> registrar(
             @AuthenticationPrincipal UserDetails usuario,
             @RequestBody PreferenciaAlimentariaDTO dto
     ) {
 
-        System.out.println("========== CONTROLLER ==========");
-        System.out.println("Usuario: " + usuario.getUsername());
-        System.out.println("Alimento: " + dto.getAlimento());
-        System.out.println("Preferencia: " + dto.getPreferencia());
-        System.out.println("Descripcion: " + dto.getDescripcion());
-
-        PreferenciaAlimentaria preferencia =
-                preferenciaAlimentariaService.registrarPreferenciaAlimentaria(
-                        usuario.getUsername(),
-                        dto
-                );
-
-        System.out.println("========== REGISTRO EXITOSO ==========");
-
-        return ResponseEntity.ok(preferencia);
+        preferenciaAlimentariaService.registrarPreferenciaAlimentaria(
+                usuario.getUsername(), dto
+        );
+        return ResponseEntity.noContent().build();
     }
 
 

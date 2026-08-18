@@ -99,13 +99,20 @@ public class PreferenciaAlimentariaService {
                                 new RuntimeException("Deportista no encontrado"));
 
         // Validaciones de datos.
-        if (datos.getAlimento() == null) {
+        if (datos == null || datos.getAlimento() == null ||
+                datos.getAlimento().isBlank()) {
             throw new IllegalArgumentException("Debe ingresar un alimento.");
         }
-        if (datos.getAlimento().length() > 10) {
+        String alimento = datos.getAlimento().trim();
+        if (alimento.length() > 50) {
             throw new IllegalArgumentException(
-                    "El alimento no puede superar los 10 caracteres."
+                    "El alimento no puede superar los 50 caracteres."
             );
+        }
+        if (datos.getPreferencia() == null ||
+                !java.util.Set.of("ME_GUSTA", "NEUTRAL", "NO_ME_GUSTA")
+                        .contains(datos.getPreferencia())) {
+            throw new IllegalArgumentException("Debe seleccionar una preferencia válida.");
         }
         if (datos.getDescripcion() != null &&
                 datos.getDescripcion().length() > 50) {
@@ -136,7 +143,7 @@ public class PreferenciaAlimentariaService {
         preferenciaAlimentaria.setId(id);
 
         //Setea los valores recibidos del DTO.
-        preferenciaAlimentaria.setAlimento(datos.getAlimento());
+        preferenciaAlimentaria.setAlimento(alimento);
         preferenciaAlimentaria.setDescripcion(datos.getDescripcion());
         preferenciaAlimentaria.setPreferencia(datos.getPreferencia());
 

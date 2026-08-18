@@ -64,7 +64,7 @@ const handleRegister = async () => {
   try {
 
     await api.post('/api/preferencias-alimentarias', {
-      alimento: alimento.value,
+      alimento: alimento.value.trim(),
       preferencia: preferencia.value,
       descripcion: comentario.value
     });
@@ -84,7 +84,7 @@ const handleRegister = async () => {
     if (error.response?.status === 400) {
 
       errorMsg.value =
-        error.response.data ||
+        error.response.data?.error ||
         'Los datos ingresados no son válidos.';
 
     } else if (error.code === 'ERR_NETWORK') {

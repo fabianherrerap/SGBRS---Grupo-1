@@ -32,6 +32,10 @@ public class CustomUserDetailsService implements UserDetailsService {
         return new User(
                 usuario.getCorreo(),
                 usuario.getContrasena(),
+                usuario.isEstado(),
+                true,
+                true,
+                true,
                 List.of(new SimpleGrantedAuthority(rol)) // Lista de autoridades/roles asignados al usuario
         );
     }

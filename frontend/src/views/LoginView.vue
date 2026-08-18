@@ -59,7 +59,10 @@ const handleLogin = async () => {
   }
   catch (error) {
     console.error("Login error:", error);
-    if (error.response?.status === 403 || error.response?.status === 500) {
+    if (error.response?.status === 403 && error.response?.data?.error === 'La cuenta está baneada') {
+      errorMsg.value = 'Tu cuenta está baneada. Contacta con un administrador.';
+    }
+    else if (error.response?.status === 403 || error.response?.status === 500) {
       errorMsg.value = 'Correo, contraseña o tipo de usuario incorrectos.';
     }
     else if (error.code === 'ERR_NETWORK') {

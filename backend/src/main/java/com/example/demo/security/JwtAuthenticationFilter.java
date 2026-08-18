@@ -47,7 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UserDetails userDetails = userDetailsService.loadUserByUsername(correoUsuario);
 
             // Se verifica que el token sea valido y no haya expirado.
-            if (jwtService.isTokenValid(token, userDetails)){
+            if (userDetails.isEnabled() && jwtService.isTokenValid(token, userDetails)){
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken( // Objeto que Spring Security usa internamente para representar "esta petición está autenticada como este usuario".
                         userDetails, // Usuario
                         null, // Contraseña (no hace falta porque ya se valido el token)

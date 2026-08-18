@@ -103,6 +103,47 @@ VALUES
 
 
 -- ========================================================================
+-- DATOS DE PRUEBA ADMIN
+-- Contraseña para todas estas cuentas: Prueba123!
+-- El valor almacenado es BCrypt, tal como espera PasswordEncoder.
+INSERT INTO usuarios
+(id_usuario, nombre_usuario, apellido_usuario, correo_usuario, contrasena, estado) VALUES
+(1,  'PruebaDepUno',    'Activo',  'prueba.deportista1@sgbrs.test',    '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE),
+(2,  'PruebaDepDos',    'Activo',  'prueba.deportista2@sgbrs.test',    '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE),
+(3,  'PruebaDepTres',   'Activo',  'prueba.deportista3@sgbrs.test',    '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE),
+(4,  'PruebaEntrUno',   'Activo',  'prueba.entrenador1@sgbrs.test',    '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE),
+(5,  'PruebaNutriUno',  'Activo',  'prueba.nutricionista1@sgbrs.test', '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE),
+(6,  'PruebaDepCuatro', 'Activo',  'prueba.deportista4@sgbrs.test',    '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE),
+(7,  'PruebaDepCinco',  'Activo',  'prueba.deportista5@sgbrs.test',    '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE),
+(8,  'PruebaDepSeis',   'Baneado', 'prueba.deportista6@sgbrs.test',    '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', FALSE),
+(9,  'PruebaEntrDos',   'Activo',  'prueba.entrenador2@sgbrs.test',    '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE),
+(10, 'PruebaEntrTres',  'Baneado', 'prueba.entrenador3@sgbrs.test',    '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', FALSE),
+(11, 'PruebaNutriDos',  'Activo',  'prueba.nutricionista2@sgbrs.test', '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE),
+(12, 'PruebaNutriTres', 'Baneado', 'prueba.nutricionista3@sgbrs.test', '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', FALSE),
+(13, 'PruebaAdmin',     'Activo',  'prueba.admin@sgbrs.test',          '$2a$10$xVSdQtwHHfZCcanLRDz9VeiaozsKKLPtmGg9rpj5.Tb1jQIYq0zkW', TRUE);
+
+INSERT INTO entrenadores (id_usuario, numero_usuarios) VALUES
+(4, 3),
+(9, 3),
+(10, 0);
+
+INSERT INTO nutricionistas (id_usuario, numero_usuarios) VALUES
+(5, 3),
+(11, 3),
+(12, 0);
+
+INSERT INTO administradores (id_usuario) VALUES
+(13);
+
+INSERT INTO deportistas
+(id_usuario, edad, sexo, altura, peso_kg, nivel_fisico, racha_actual, id_entrenador, id_nutricionista) VALUES
+(1, 24, 'Masculino',  1.78, 76.0, 'Intermedio',    8, 4, 5),
+(2, 31, 'Femenino',   1.65, 61.5, 'Avanzado',    15, 4, 5),
+(3, 20, 'Masculino',  1.82, 84.0, 'Principiante', 2, 4, 11),
+(6, 42, 'Femenino',   1.60, 68.0, 'Principiante', 4, 9, 5),
+(7, 28, 'No binario', 1.70, 70.0, 'Intermedio',  11, 9, 11),
+(8, 36, 'Masculino',  1.75, 89.0, 'Intermedio',   0, 9, 11);
+
 -- 4. LIMITACIONES
 -- ========================================================================
 INSERT INTO limitaciones (tipo, descripcion_limitacion, severidad_limitacion) VALUES 
@@ -119,6 +160,13 @@ INSERT INTO limitaciones (tipo, descripcion_limitacion, severidad_limitacion) VA
 --(2, 1); -- Deportista 2: Lumbar
 INSERT INTO deportista_limitacion (id_usuario, id_limitacion) VALUES
 (6, 5); -- Deportista 1: Rodilla
+
+-- Asociaciones adicionales para probar perfiles con y sin limitaciones.
+INSERT INTO deportista_limitacion (id_usuario, id_limitacion) VALUES
+(2, 2),
+(3, 3),
+(7, 1),
+(8, 4);
 
 
 INSERT INTO plan_deportivo (entrenador_id, estado) 

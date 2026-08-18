@@ -25,7 +25,7 @@ class PlanDeportivoPreparacionSerializationTests {
         LimitacionPreparacionDTO lesion = new LimitacionPreparacionDTO(5L, "Lesion", "Rodilla", "Baja");
         DeportistaPreparacionDTO deportista = new DeportistaPreparacionDTO(
             1L, "Deportista", "Prueba", 25, "Masculino", 1.75F, 70.5F,
-            "Intermedio", 8, List.of(lesion), lesion
+            "Intermedio", 8, List.of(lesion), lesion, null
         );
         
         PlanDeportivoPreparacionDTO respuesta = new PlanDeportivoPreparacionDTO(

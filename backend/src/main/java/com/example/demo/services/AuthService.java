@@ -3,6 +3,7 @@ package com.example.demo.services;
 import com.example.demo.dto.LoginRequestDTO;
 import com.example.demo.dto.LoginResponseDTO;
 import com.example.demo.entities.Usuario;
+import com.example.demo.exceptions.UsuarioBaneadoException;
 import com.example.demo.repositories.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,6 +22,10 @@ public class AuthService {
         // Busca al usuario por correo en la base de datos. Puede que no exista (Optional). Puede ser cualquier tipo de usuario (por la herencia).
         Usuario usuario = usuarioRepo.findByCorreo(request.getCorreo())
                 .orElseThrow(() -> new RuntimeException("El correo no está registrado"));
+
+        if (!usuario.isEstado()) {
+            throw new UsuarioBaneadoException();
+        }
 
         // Verifica si la contraseña (al encriptarla) coincide con la de la base de datos (encriptada). True si coinciden.
         if (!passwordEncoder.matches(request.getContrasena(), usuario.getContrasena())) {
