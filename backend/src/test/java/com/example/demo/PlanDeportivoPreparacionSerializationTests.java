@@ -45,7 +45,7 @@ class PlanDeportivoPreparacionSerializationTests {
         assertTrue(json.contains("\"valoracionesRecientes\""));
         assertTrue(json.contains("\"ejerciciosFiltrados\""));
         assertTrue(json.contains("\"nombreUsuario\":\"Deportista\""));
-        assertTrue(json.contains("\"pesoKG\":70.5"));
+        assertTrue(json.contains("\"pesoKg\":70.5"));
         assertTrue(json.contains("\"lesion\":{\"idLimitacion\":5,\"tipo\":\"Lesion\",\"descripcion\":\"Rodilla\",\"severidad\":\"Baja\"}"));
         assertTrue(json.contains("\"Sentadilla\""));
         assertFalse(json.contains("contrasena"));
